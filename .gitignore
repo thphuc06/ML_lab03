@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dữ liệu: không commit ảnh, chỉ commit README và file chia split
+data/*
+!data/README.md
+!data/splits/
+data/splits/*
+!data/splits/.gitkeep
+!data/splits/*.json
+
+# Đầu ra trung gian (feature, cache, checkpoint, log)
+outputs/
+*.pt
+*.pth
+*.npy
+
+# App
+app/backend/store/
+node_modules/
+app/frontend/dist/
+
+# LaTeX build
+report/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Nộp bài và file lớn (video, zip chỉ nộp lên Moodle)
+submission/
+*.zip
+*.mp4
+*.mov
+*.mkv
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

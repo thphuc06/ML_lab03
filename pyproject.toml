@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tipgrocery"
+version = "0.1.0"
+description = "Lab 03: Tip-Adapter (ECCV 2022) cho gợi ý mã hàng rau củ quả không mã vạch"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]

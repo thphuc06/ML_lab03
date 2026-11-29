@@ -1,0 +1,4 @@
+[submodule "third_party/Tip-Adapter"]
+	path = third_party/Tip-Adapter
+	url = https://github.com/gaopengcuhk/Tip-Adapter.git
+	ignore = untracked

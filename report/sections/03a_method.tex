@@ -1,0 +1,22 @@
+% =============================================================================
+% III.A-C Proposed Method: Tip-Adapter, Tip-Adapter-F, quan hệ với CLIP-Adapter
+% Chủ: TV1. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
+% Đề mục 3.2 ý 3: thuật toán, kiến trúc, mục tiêu học, công thức, input/output.
+% =============================================================================
+
+% Dùng ký hiệu chung trong preamble (\Ftrain, \Ltrain) để TV2, TV3 trích lại được.
+% Đặt label cho công thức quan trọng: eq:affinity, eq:tip-logits, ... để các mục khác \ref.
+
+\subsection{Problem Formulation and Notation}
+\todo{TV1: N classes, K shots, C feature dimension; input image, output class scores.}
+
+\subsection{Training-free Tip-Adapter}
+\todo{TV1: cache construction (keys, values), affinity, residual combination with CLIP.}
+For a test feature $f$, the prediction combines the CLIP zero-shot logits with the cache logits:
+\begin{equation}
+  \mathrm{logits} = 100\, f W^{\top} + \alpha\, \exp\!\big(-\beta\,(1 - f \Ftrain^{\top})\big)\, \Ltrain .
+  \label{eq:tip-logits}
+\end{equation}
+
+\subsection{Tip-Adapter-F and Relation to CLIP-Adapter}
+\todo{TV1: learnable keys, loss, optimizer, epochs; CLIP-Adapter as a special case; multi-modal cache view.}

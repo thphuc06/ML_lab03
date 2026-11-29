@@ -1,0 +1,13 @@
+# OxfordPets 16-shot: dùng để tái lập và để kiểm pipeline của nhóm ra số khớp code gốc. Chủ: TV2.
+# Giá trị lấy theo third_party/Tip-Adapter/configs/oxford_pets.yaml (commit d0e2d6f).
+
+dataset: oxford_pets
+split_file: data/oxford_pets/split_zhou_OxfordPets.json   # file chia của CoOp, đặt đúng chỗ code gốc đọc (data/README.md)
+image_root: data/oxford_pets/images
+prompt_key: oxford_pets
+
+tip_adapter:
+  init_alpha: 1.17
+  init_beta: 1.0
+  search_alpha: [3.0, 20]
+  search_beta: [7.0, 200]

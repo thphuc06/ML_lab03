@@ -1,0 +1,31 @@
+# Môi trường chung: pipeline, thí nghiệm, notebook, backend của app.
+# torch và torchvision KHÔNG nằm ở đây: cài riêng theo GPU, xem README mục "Cài đặt".
+# TV2 chốt phiên bản cụ thể (pip freeze) trước 8/12.
+
+# Tính toán
+numpy<2.4            # bản mới hơn làm code gốc Tip-Adapter báo lỗi (đã gặp khi chạy thử)
+scipy
+scikit-learn
+pandas
+pyyaml
+tqdm
+pillow
+matplotlib
+
+# CLIP của OpenAI và phụ thuộc
+ftfy
+regex
+clip @ git+https://github.com/openai/CLIP.git   # TODO(TV2): ghim commit sau khi cài thử
+
+# Notebook
+jupyterlab
+ipykernel
+
+# Backend của app
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic>=2
+
+# Package dùng chung của nhóm (src/tipgrocery), cài editable
+-e .

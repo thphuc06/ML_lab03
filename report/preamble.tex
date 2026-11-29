@@ -1,0 +1,64 @@
+% =============================================================================
+% preamble.tex: package và macro dùng chung. Chủ: TV5.
+% Bám theo template IEEE Conference trên Moodle (docs/tai_lieu/ieee_conference_template.tex).
+% Biên dịch bằng pdfLaTeX + BibTeX (latexmk đã cấu hình trong .latexmkrc).
+% =============================================================================
+
+% --- Package của template (giữ nguyên) ---------------------------------------
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+% --- Package nhóm thêm (tối thiểu) -------------------------------------------
+\usepackage{booktabs, multirow}   % bảng kết quả do scripts/make_tables.py sinh
+\usepackage{url}                  % \url trong references.bib
+
+\graphicspath{{figures/}}
+
+% =============================================================================
+% Macro dùng chung (xem docs/quy_uoc.md mục 4)
+% =============================================================================
+
+% Chỗ chưa viết: hiện chữ đỏ. TV5 xoá hết trước khi nộp.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+% Khung báo thiếu file (bảng/hình chưa được script sinh ra).
+\newcommand{\missingbox}[2][\linewidth]{%
+  \fbox{\parbox[c][2cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize
+    \textcolor{red}{Missing file:}\\ \texttt{\detokenize{#2}}}}}
+
+% \inputtable{grocery_main}: chèn report/tables/grocery_main.tex (phần tabular do scripts/make_tables.py sinh).
+\newcommand{\inputtable}[1]{%
+  \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\missingbox{tables/#1.tex}}}
+
+% \figslot{grocery/acc_vs_shots}{width}: chèn figures/....pdf hoặc .png, thiếu thì hiện khung.
+\newcommand{\figslot}[2]{%
+  \IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{#1.pdf}}{%
+    \IfFileExists{figures/#1.png}{\includegraphics[width=#2]{#1.png}}{%
+      \missingbox[#2]{figures/#1.pdf}}}}
+
+% \resultfig{grocery/acc_vs_shots}{Caption}{fig:grocery-shots}: hình một cột.
+% Theo template: caption DƯỚI hình, \label đặt SAU \caption.
+\newcommand{\resultfig}[3]{%
+  \begin{figure}[htbp]
+    \centerline{\figslot{#1}{\linewidth}}
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+
+% \widefig{method/pipeline_abc}{Caption}{fig:pipeline-abc}: hình trải hai cột.
+\newcommand{\widefig}[3]{%
+  \begin{figure*}[htbp]
+    \centerline{\figslot{#1}{0.9\textwidth}}
+    \caption{#2}
+    \label{#3}
+  \end{figure*}}
+
+% Ký hiệu dùng chung, khớp paper
+\newcommand{\Ftrain}{F_{\mathrm{train}}}
+\newcommand{\Ltrain}{L_{\mathrm{train}}}

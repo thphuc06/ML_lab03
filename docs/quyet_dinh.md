@@ -1,0 +1,30 @@
+# Nhật ký quyết định
+
+Ghi mỗi quyết định ảnh hưởng tới nhiều người: ngày, quyết định, lý do, ai chốt. Quyết định mới ghi lên
+trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dòng cũ.
+
+| Ngày | Quyết định | Lý do | Chốt |
+|---|---|---|---|
+| 29/11 | Report bám template IEEE Conference trên Moodle (`IEEEtran`, cùng bộ package); build bằng pdfLaTeX + BibTeX thay vì XeLaTeX + biber như Lab 01 | Template của thầy dùng pdfLaTeX; style `IEEEtran.bst` cho đúng định dạng tài liệu tham khảo | Nhóm |
+| 29/11 | **Bỏ dataset ảnh tự chụp.** Dataset mới chỉ dùng Grocery Store (phần rau củ quả) | Grocery Store đã đủ yêu cầu "dataset mới". Ảnh lấy trên mạng có rủi ro: CLIP có thể đã thấy ảnh đó khi pretrain (accuracy ảo), ảnh trùng giữa các tập, bản quyền khi public | Nhóm |
+| 29/11 | Demo "thêm món mới" bằng cách chụp trực tiếp vài món rau củ Việt Nam trong video, không cần dataset riêng | Thuyết phục hơn ảnh có sẵn; không phải public dữ liệu | Nhóm |
+| 29/11 | TV1 nhận thêm: tên lớp và prompt cho Grocery, tổng hợp số baseline của paper, hỗ trợ user test (thay cho việc đi chụp ảnh) | Giữ khối lượng 5 người ngang nhau | Nhóm |
+| 29/11 | Viết report LaTeX trong repo, build trên máy; không dùng Overleaf | Overleaf miễn phí không đồng bộ GitHub; mỗi người một file `.tex` nên không conflict | Nhóm |
+| 29/11 | Ra số liệu bằng script `.py`; notebook chỉ để giải thích và phân tích | Pipeline phải import được từ app và script khác; tái lập được bằng dòng lệnh có seed | Nhóm |
+| 29/11 | Code gốc Tip-Adapter là git submodule ở `third_party/`, ghim commit d0e2d6f, không sửa | Tách rõ phần tái sử dụng; tái lập đúng bản đã chạy thử | Nhóm |
+| 29/11 | Tái lập 2 bước: chạy code gốc, rồi chạy pipeline của nhóm cùng config, số phải khớp | Chứng minh nhóm tự cài đặt được thuật toán, không chỉ chạy code có sẵn | Nhóm |
+| 29/11 | Thêm baseline linear probe | Thầy yêu cầu so với baseline; là đại diện "train thông thường, thêm lớp phải train lại" | Nhóm |
+| 29/11 | App có màn hình "Thử nghiệm" cho user test, tự đo thời gian | Hai điều kiện (tìm thủ công, top-3) đo cùng một cách; là bằng chứng đo được cho Option 1 | Nhóm |
+| 29/11 | Backend FastAPI, frontend React (Vite) | Pipeline viết bằng Python; nhóm đã dùng bộ này ở Lab 01 | Nhóm |
+| 29/11 | Chọn alpha, beta, epoch chỉ trên val; báo trung bình ± độ lệch chuẩn trên seed 1, 2, 3 | Tránh rò rỉ test (code gốc chọn epoch theo test); code gốc chỉ có một seed | Nhóm |
+
+## Việc còn phải chốt
+
+| Việc | Ai | Hạn |
+|---|---|---|
+| Nguồn CLIP: package `clip` từ pip hay bản trong `third_party/Tip-Adapter/clip` | TV2 | 30/11 |
+| Grocery: nhãn mịn hay nhãn thô; cách tạo tập val | TV3 | 30/11 |
+| Mẫu câu prompt mặc định cho Grocery | TV3, TV1 | 1/12 |
+| Ngưỡng "không chắc" của app | TV4 | 4/12 |
+| Số ảnh mỗi người và cách chọn ảnh trong user test | TV5 | 3/12 |
+| Group ID, tiêu đề report | TV5 | 6/12 |

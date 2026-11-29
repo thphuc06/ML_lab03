@@ -1,0 +1,36 @@
+# Cấu hình chung cho MỌI thí nghiệm của nhóm. Chủ: TV2.
+# File config của từng dataset (oxford_pets.yaml, grocery.yaml) chỉ ghi đè phần khác.
+# Sửa file này phải báo cả nhóm: đổi ở đây là đổi kết quả của mọi người.
+
+seed: 1                 # seed mặc định (chọn K ảnh mỗi lớp, augmentation, train Tip-Adapter-F)
+seeds: [1, 2, 3]        # các seed khi báo trung bình ± độ lệch chuẩn
+backbone: RN50          # mặc định theo paper; ablation thêm ViT-B/16
+device: auto            # auto | cuda | cpu
+
+paths:
+  data_root: data
+  splits_dir: data/splits
+  outputs_dir: outputs          # feature, cache, checkpoint, log (không commit)
+  runs_dir: results/runs        # mỗi lần chạy một file JSON (commit)
+  predictions_dir: results/predictions
+
+cache:
+  shots: 16             # K ảnh mỗi lớp
+  augment_epoch: 10     # số lượt augmentation khi dựng key, lấy trung bình (như code gốc)
+
+tip_adapter:
+  init_alpha: 1.0
+  init_beta: 1.0
+  # Dò lưới trên VAL (không bao giờ trên test), giống code gốc: [max, số bước]
+  search_alpha: [3.0, 20]
+  search_beta: [7.0, 200]
+
+tip_adapter_f:
+  lr: 0.001
+  epochs: 20
+  batch_size: 256
+  select_on: val        # val | test. Code gốc chọn epoch theo TEST; nhóm dùng val, chạy test chỉ để so sánh.
+
+eval:
+  batch_size: 64
+  topk: [1, 3]

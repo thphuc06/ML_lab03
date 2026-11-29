@@ -1,0 +1,15 @@
+# Grocery Store Dataset, chỉ phần rau củ quả (hàng không mã vạch). Chủ: TV3.
+# File split do scripts/prepare_grocery.py sinh ra.
+
+dataset: grocery
+split_file: data/splits/grocery_produce.json
+image_root: data/grocery_store/dataset
+classnames_file: configs/grocery_classnames.yaml     # tên lớp đọc được cho prompt (TV1 soạn)
+prompt_key: grocery
+
+# TODO(TV3): chốt sau khi chạy thử zero-shot và dò lưới trên val
+tip_adapter:
+  init_alpha: 1.0
+  init_beta: 1.0
+  search_alpha: [3.0, 20]
+  search_beta: [7.0, 200]

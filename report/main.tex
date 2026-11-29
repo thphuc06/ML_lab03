@@ -1,0 +1,98 @@
+% =============================================================================
+% main.tex: file gốc của report. Chủ: TV5.
+% Bám theo template IEEE Conference trên Moodle (bản gốc: docs/tai_lieu/ieee_conference_template.tex).
+% Build: .\scripts\build_report.ps1 (ở thư mục gốc repo) -> report/build/main.pdf
+% Mỗi người chỉ sửa file của mình trong sections/, không sửa file này.
+% Bảng người viết từng file: docs/phan_cong.md mục 4.
+% =============================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\input{preamble}
+
+\begin{document}
+
+% TODO(TV5): chốt tiêu đề. Template: không dùng ký hiệu, ký tự đặc biệt, chú thích hay công thức trong tiêu đề.
+\title{Training-free Few-shot Recognition of Barcode-less Produce with Tip-Adapter}
+
+% TODO(TV5): điền họ tên đầy đủ (viết không dấu), MSSV, email. Template thiết kế cho tối đa 6 tác giả.
+\author{\IEEEauthorblockN{1\textsuperscript{st} TV1 Loan}
+\IEEEauthorblockA{\textit{Faculty of Information Technology} \\
+\textit{University of Science, VNU-HCM}\\
+Ho Chi Minh City, Vietnam \\
+MSSV, email}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} TV2 Phuc}
+\IEEEauthorblockA{\textit{Faculty of Information Technology} \\
+\textit{University of Science, VNU-HCM}\\
+Ho Chi Minh City, Vietnam \\
+MSSV, email}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} TV3 Hoc}
+\IEEEauthorblockA{\textit{Faculty of Information Technology} \\
+\textit{University of Science, VNU-HCM}\\
+Ho Chi Minh City, Vietnam \\
+MSSV, email}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} TV4 Minh}
+\IEEEauthorblockA{\textit{Faculty of Information Technology} \\
+\textit{University of Science, VNU-HCM}\\
+Ho Chi Minh City, Vietnam \\
+MSSV, email}
+\and
+\IEEEauthorblockN{5\textsuperscript{th} TV5 Khai}
+\IEEEauthorblockA{\textit{Faculty of Information Technology} \\
+\textit{University of Science, VNU-HCM}\\
+Ho Chi Minh City, Vietnam \\
+MSSV, email}
+}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+few-shot classification, CLIP, Tip-Adapter, cache model, produce recognition, retail checkout
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+\input{sections/01_introduction}
+
+\section{Related Work}\label{sec:related}
+\input{sections/02_related_work}
+
+\section{Proposed Method}\label{sec:method}
+\input{sections/03a_method}
+\input{sections/03b_code}
+
+\section{Experimental Setup}\label{sec:setup}
+\input{sections/04a_protocol}
+\input{sections/04b_new_dataset}
+\input{sections/04c_metrics_env}
+
+\section{Results and Discussion}\label{sec:results}
+\input{sections/05a_reproduction}
+\input{sections/05b_new_dataset_results}
+\input{sections/05c_ablation}
+\input{sections/05d_discussion}
+
+\section{Application}\label{sec:app}
+\input{sections/06a_problem_existing}
+\input{sections/06b_app_design}
+\input{sections/06c_speed}
+\input{sections/06d_user_study}
+\input{sections/06e_failure_cases}
+
+\section{Conclusion}\label{sec:conclusion}
+\input{sections/07_conclusion}
+
+\appendices
+\section{Task Allocation}\label{app:tasks}
+\input{sections/appendix_contributions}
+
+% Template dùng thebibliography viết tay; nhóm dùng BibTeX với style IEEEtran (ra cùng định dạng).
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
