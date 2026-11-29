@@ -8,6 +8,7 @@ Hướng **Option 1: ứng dụng thực tế**.
 - **App:** chụp ảnh món hàng không mã vạch → gợi ý top-3 sản phẩm → người dùng bấm chọn. Thêm món mới chỉ cần vài ảnh, không train lại.
 
 **Đọc trước khi làm:** [docs/phan_cong.md](docs/phan_cong.md) (plan, ai làm gì) và [docs/quy_uoc.md](docs/quy_uoc.md) (quy ước). Mục lục tài liệu nhóm: [docs/README.md](docs/README.md).
+Dùng Claude để làm phần của mình: gửi [docs/HANDOFF.md](docs/HANDOFF.md) cho Claude ở đầu cuộc trò chuyện (Claude Code trong repo tự đọc qua `CLAUDE.md`).
 
 ## Ai làm gì
 

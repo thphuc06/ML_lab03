@@ -4,6 +4,7 @@ Mọi tài liệu chung của nhóm để ở đây để ai cũng tham chiếu 
 
 | File | Nội dung | Ai đọc |
 |---|---|---|
+| [HANDOFF.md](HANDOFF.md) | **Gửi cho Claude** ở đầu cuộc trò chuyện để Claude làm đúng quy ước nhóm (Claude Code trong repo tự đọc qua `CLAUDE.md`) | Mọi người dùng Claude |
 | [phan_cong.md](phan_cong.md) | **Plan và phân công**: đề yêu cầu gì, đầu ra, ai làm gì, khung report, tiến độ, nguồn dùng chung | Mọi người, đọc đầu tiên |
 | [quy_uoc.md](quy_uoc.md) | **Quy ước làm việc**: git và chủ file, dữ liệu và seed, ghi kết quả, LaTeX và quy tắc template IEEE | Mọi người, đọc trước khi code |
 | [quyet_dinh.md](quyet_dinh.md) | Nhật ký quyết định và việc còn phải chốt | Mọi người |
