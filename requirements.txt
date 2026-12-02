@@ -15,7 +15,10 @@ matplotlib
 # CLIP của OpenAI và phụ thuộc
 ftfy
 regex
-clip @ git+https://github.com/openai/CLIP.git   # TODO(TV2): ghim commit sau khi cài thử
+clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6   # commit đã chạy thử 2/12
+
+# Chỉ code gốc Tip-Adapter (third_party/) cần, để chạy scripts/reproduce/run_original.ps1
+gdown
 
 # Notebook
 jupyterlab
