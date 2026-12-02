@@ -7,7 +7,8 @@
 #   .\scripts\reproduce\run_original.ps1                        # OxfordPets 16-shot
 #   .\scripts\reproduce\run_original.ps1 -Config oxford_pets    # tên file trong configs/original/
 #
-# Log lưu ở outputs/logs/original_<config>.log để đối chiếu với third_party/Tip-Adapter/exp.log.
+# Log lưu ở results/logs/original_<config>.log (commit, làm bằng chứng tái lập), rồi đọc thành
+# results/runs/*.json bằng: python scripts/reproduce/parse_original_log.py results/logs/original_<config>.log
 param(
     [string]$Config = "oxford_pets"
 )
@@ -15,7 +16,7 @@ param(
 $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $ConfigPath = Join-Path $Root "configs\original\$Config.yaml"
-$LogDir = Join-Path $Root "outputs\logs"
+$LogDir = Join-Path $Root "results\logs"
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 
 if (-not (Test-Path $ConfigPath)) { throw "Chưa có $ConfigPath (xem configs/original/README.md)" }

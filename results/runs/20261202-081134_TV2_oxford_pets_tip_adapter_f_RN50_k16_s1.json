@@ -1,0 +1,33 @@
+{
+  "run_id": "20261202-081134_TV2_oxford_pets_tip_adapter_f_RN50_k16_s1",
+  "owner": "TV2",
+  "tag": "original_code",
+  "dataset": "oxford_pets",
+  "method": "tip_adapter_f",
+  "backbone": "RN50",
+  "shots": 16,
+  "seed": 1,
+  "hparams": {
+    "alpha": 0.53,
+    "beta": 2.55,
+    "select_on": "test",
+    "best_epoch": 16,
+    "epochs": 20,
+    "lr": 0.001
+  },
+  "metrics": {
+    "val_top1": 91.71,
+    "test_top1_original_style": 89.48,
+    "test_top1_best_epoch": 89.48
+  },
+  "timing": {},
+  "env": {
+    "python": "3.13.9",
+    "os": "Windows-11-10.0.26200-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "git_commit": "8acb908"
+  },
+  "notes": "Parsed from results/logs/original_oxford_pets.log"
+}

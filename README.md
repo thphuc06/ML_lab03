@@ -102,7 +102,32 @@ pip install -r requirements.txt
 
 `requirements.txt` ghim `numpy<2.4` vì bản mới hơn làm code gốc báo lỗi.
 
+Kernel Jupyter cho notebook (cài vào chính `.venv`, không đụng cấu hình Jupyter của máy):
+
+```powershell
+python -m ipykernel install --sys-prefix --name lab03 --display-name "Lab03 (.venv)"
+```
+
+Trong VS Code chọn kernel "Lab03 (.venv)" hoặc interpreter `.venv`. Chạy notebook bằng dòng lệnh:
+
+```powershell
+python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=lab03 notebooks/00_walkthrough_tip_adapter.ipynb
+```
+
 **5. Dữ liệu:** tải theo [data/README.md](data/README.md).
+
+Máy chủ gốc của OxfordPets (robots.ox.ac.uk) tải rất chậm (~130 KB/s, không hỗ trợ tải song song). Có thể dùng
+bản sao của fast.ai trên S3 (cùng ảnh, cùng tên file, ~2 MB/s), rồi lấy thư mục `images/` và `annotations/`:
+
+```powershell
+curl.exe -L -o data/oxford-iiit-pet.tgz https://s3.amazonaws.com/fast-ai-imageclas/oxford-iiit-pet.tgz
+```
+
+```powershell
+tar -xzf data/oxford-iiit-pet.tgz -C data; Move-Item data/oxford-iiit-pet/* data/oxford_pets/
+```
+
+File chia `split_zhou_OxfordPets.json` vẫn tải theo link trong `third_party/Tip-Adapter/DATASET.md`.
 
 ## Chạy
 
@@ -111,17 +136,37 @@ Mỗi lần chạy ghi một file kết quả vào `results/runs/`.
 
 ### 1. Tái lập kết quả paper (OxfordPets 16-shot, RN50)
 
-Chạy code gốc:
+Chạy code gốc (~15 phút trên RTX 5060), log ghi vào `results/logs/original_oxford_pets.log`:
 
 ```powershell
 .\scripts\reproduce\run_original.ps1
 ```
 
-Chạy pipeline của nhóm với cùng config, để so với code gốc:
+Đọc log đó thành file kết quả trong `results/runs/`:
+
+```powershell
+python scripts/reproduce/parse_original_log.py results/logs/original_oxford_pets.log
+```
+
+Chạy pipeline của nhóm với cùng config (~2 phút). Lần 1 chọn epoch Tip-Adapter-F theo val (protocol của nhóm),
+lần 2 theo test (cách của code gốc, chỉ để so sánh):
 
 ```powershell
 python scripts/reproduce/run_ours.py --config configs/oxford_pets.yaml
 ```
+
+```powershell
+python scripts/reproduce/run_ours.py --config configs/oxford_pets.yaml --select-on test --only-f
+```
+
+Kết quả (test top-1 %, seed 1) — sinh lại bằng `python scripts/make_tables.py` thành `report/tables/reproduction.tex`:
+
+| OxfordPets 16-shot, RN50 | Paper (`exp.log`) | Code gốc | Pipeline nhóm |
+|---|---|---|---|
+| Zero-shot CLIP | 85.83 | 85.72 | 85.75 |
+| Tip-Adapter | 88.14 | 88.17 | 88.28 |
+| Tip-Adapter-F, chọn epoch theo test (cách báo của code gốc) | 89.70 | 89.48 | 89.29 |
+| Tip-Adapter-F, chọn epoch theo val (protocol của nhóm) | – | – | 88.61 |
 
 ### 2. Thí nghiệm trên dataset mới (Grocery Store)
 
@@ -149,14 +194,15 @@ Xem [app/README.md](app/README.md). Tóm tắt: backend chạy bằng `uvicorn a
 
 ## Môi trường đã chạy
 
-TODO(TV2): điền sau khi chạy tái lập (lấy từ trường `env` trong `results/runs/*.json`).
+Máy dùng để tái lập (TV2). Mỗi file `results/runs/*.json` cũng ghi lại môi trường trong trường `env`.
 
 | Mục | Giá trị |
 |---|---|
-| GPU | NVIDIA RTX 5060 |
-| CUDA / PyTorch | |
-| Python | |
-| Hệ điều hành | Windows 11 |
+| GPU | NVIDIA GeForce RTX 5060, 8 GB, driver 610.88 |
+| CUDA / PyTorch | CUDA 12.8 / PyTorch 2.11.0 (`cu128`) |
+| Python / numpy | 3.13.9 / 2.3.5 |
+| CLIP | package `clip` 1.0 của OpenAI (pip, từ GitHub) |
+| Hệ điều hành | Windows 11 Pro |
 | Seed | 1 (báo trung bình trên seed 1, 2, 3) |
 
 ## Build report
