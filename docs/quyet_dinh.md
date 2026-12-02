@@ -5,6 +5,10 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 
 | Ngày | Quyết định | Lý do | Chốt |
 |---|---|---|---|
+| 2/12 | Nguồn CLIP: package `clip` của OpenAI cài bằng pip, ghim commit d05afc4 | Cài được trên Python 3.13 + numpy 2.3; cùng mã với bản trong code gốc; không phụ thuộc thư mục `third_party/` khi chạy app | TV2 |
+| 2/12 | Vector CLIP đổi sang float32 ngay sau encoder (code gốc giữ float16) | Ổn định số học, chạy được trên CPU cho app; tái lập trên OxfordPets vẫn khớp (chênh ≤ 0,2 điểm) | TV2 |
+| 2/12 | DataLoader giữ worker giữa các epoch (`persistent_workers`) | Trên Windows mỗi lần tạo worker mất ~7 s; dựng cache giảm 84 s → 20 s, Tip-Adapter-F 166 s → 32 s | TV2 |
+| 2/12 | OxfordPets tải từ bản sao fast.ai trên S3 thay vì máy chủ Oxford | Máy chủ Oxford ~130 KB/s, S3 ~2 MB/s; cùng ảnh, đã kiểm đủ 7349 ảnh mà file split tham chiếu | TV2 |
 | 29/11 | Report bám template IEEE Conference trên Moodle (`IEEEtran`, cùng bộ package); build bằng pdfLaTeX + BibTeX thay vì XeLaTeX + biber như Lab 01 | Template của thầy dùng pdfLaTeX; style `IEEEtran.bst` cho đúng định dạng tài liệu tham khảo | Nhóm |
 | 29/11 | **Bỏ dataset ảnh tự chụp.** Dataset mới chỉ dùng Grocery Store (phần rau củ quả) | Grocery Store đã đủ yêu cầu "dataset mới". Ảnh lấy trên mạng có rủi ro: CLIP có thể đã thấy ảnh đó khi pretrain (accuracy ảo), ảnh trùng giữa các tập, bản quyền khi public | Nhóm |
 | 29/11 | Demo "thêm món mới" bằng cách chụp trực tiếp vài món rau củ Việt Nam trong video, không cần dataset riêng | Thuyết phục hơn ảnh có sẵn; không phải public dữ liệu | Nhóm |
@@ -22,7 +26,6 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 
 | Việc | Ai | Hạn |
 |---|---|---|
-| Nguồn CLIP: package `clip` từ pip hay bản trong `third_party/Tip-Adapter/clip` | TV2 | 30/11 |
 | Grocery: nhãn mịn hay nhãn thô; cách tạo tập val | TV3 | 30/11 |
 | Mẫu câu prompt mặc định cho Grocery | TV3, TV1 | 1/12 |
 | Ngưỡng "không chắc" của app | TV4 | 4/12 |

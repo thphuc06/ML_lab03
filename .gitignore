@@ -36,6 +36,7 @@ report/build/
 *.fdb_latexmk
 *.fls
 *.log
+!results/logs/*.log
 *.out
 *.synctex.gz
 *.toc

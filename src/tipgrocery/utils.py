@@ -139,3 +139,31 @@ def save_run(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
+
+
+def save_predictions(run_file: Path, samples, logits, classnames: list[str], k: int = 3) -> Path:
+    """Lưu top-k dự đoán từng ảnh test vào results/predictions/<run_id>.csv (để phân tích lỗi).
+
+    run_file: đường dẫn save_run trả về. Cột: path, y_true, top1..topk, score1..scorek
+    (score là xác suất softmax). `path` ghi tương đối so với thư mục gốc repo nếu được.
+    """
+    import csv
+
+    import torch
+
+    probs = torch.softmax(logits.float(), dim=1)
+    scores, idx = probs.topk(min(k, probs.shape[1]), dim=1)
+    out = ROOT / "results" / "predictions" / f"{Path(run_file).stem}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        kk = idx.shape[1]
+        writer.writerow(["path", "y_true"] + [f"top{i + 1}" for i in range(kk)] + [f"score{i + 1}" for i in range(kk)])
+        for s, row_idx, row_score in zip(samples, idx.tolist(), scores.tolist()):
+            try:
+                path = Path(s.path).resolve().relative_to(ROOT).as_posix()
+            except ValueError:
+                path = str(s.path)
+            writer.writerow([path, classnames[s.label]] + [classnames[i] for i in row_idx]
+                            + [f"{x:.4f}" for x in row_score])
+    return out
