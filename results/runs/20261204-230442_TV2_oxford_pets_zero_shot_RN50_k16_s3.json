@@ -1,0 +1,27 @@
+{
+  "run_id": "20261204-230442_TV2_oxford_pets_zero_shot_RN50_k16_s3",
+  "owner": "TV2",
+  "tag": "reproduce",
+  "dataset": "oxford_pets",
+  "method": "zero_shot",
+  "backbone": "RN50",
+  "shots": 16,
+  "seed": 3,
+  "hparams": {},
+  "metrics": {
+    "val_top1": 85.597825050354,
+    "test_top1": 85.74542999267578,
+    "test_top3": 97.87407517433167,
+    "test_macro_f1": 85.33266950309117
+  },
+  "timing": {},
+  "env": {
+    "python": "3.13.9",
+    "os": "Windows-11-10.0.26200-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "git_commit": "e619056"
+  },
+  "notes": ""
+}

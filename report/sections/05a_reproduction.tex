@@ -2,14 +2,70 @@
 % V.A Reproduction
 % Chủ: TV2. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
 % So với số trong paper/exp.log; giải thích chênh lệch.
+% Số trong phần chữ dùng \repro{<khoá>}, sinh bởi scripts/make_tables.py vào tables/reproduction_values.tex.
+% Không gõ số tay: chạy lại make_tables.py là cả bảng lẫn chữ cập nhật.
 % =============================================================================
 
-\subsection{Reproduction of Paper Results}
-\todo{TV2: our numbers vs. reported numbers; explanation of gaps; effect of selecting the Tip-Adapter-F epoch on validation instead of test.}
+\IfFileExists{tables/reproduction_values.tex}{\input{tables/reproduction_values.tex}}{%
+  \providecommand{\repro}[1]{\textbf{\textcolor{red}{??}}}}
+
+\subsection{Reproduction of Paper Results}\label{sec:reproduction}
 
 \begin{table}[htbp]
   \centering
-  \caption{Reproduction on OxfordPets, 16 shots, RN50. \todo{TV2}}
+  \caption{Test Top-1 Accuracy (\%) of the Reproduction on OxfordPets, 16 Shots, RN50}
   \label{tab:reproduction}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
   \inputtable{reproduction}
 \end{table}
+
+% Ý 1: so với nguồn nào; vì sao lấy số từ log chứ không đọc từ hình.
+Table~\ref{tab:reproduction} compares three sources: the accuracies in the log released with the official
+code~\cite{tipadaptercode}, our run of the official code, and our pipeline.
+The paper reports OxfordPets only as a curve (Fig.~5 of~\cite{zhang2022tipadapter}),
+so we take the exact reference values from the log.
+
+% Ý 2: zero-shot khớp -> phần trích đặc trưng đúng.
+\textit{Zero-shot CLIP.}
+Our pipeline reaches \repro{zsMean}\% against \repro{paperZs}\% in the log.
+Zero-shot classification involves neither sampling nor training, so this gap only reflects numerical differences
+in feature extraction, such as half versus single precision and different GPU and library versions.
+It confirms that both implementations encode images and prompts in the same way.
+
+% Ý 3: Tip-Adapter khớp với seed 1; nhưng đổi seed thì dao động lớn hơn chênh lệch giữa các cách cài đặt.
+\textit{Tip-Adapter.}
+With seed~1, our pipeline obtains \repro{oursTip}\%, the official code \repro{origTip}\% and the log
+\repro{paperTip}\%, with $\alpha = \repro{oursTipAlpha}$ and $\beta = \repro{oursTipBeta}$ selected on the validation set.
+Over three seeds, however, the accuracy is \repro{tipMean}~$\pm$~\repro{tipStd}\%, ranging from \repro{tipMin}\%
+(seed~\repro{tipMinSeed}) to \repro{tipMax}\%.
+Drawing a different set of 16 images per class therefore changes the result several times more than switching
+implementations, and a single-seed comparison with the paper should be read with this spread in mind.
+
+% Ý 4: Tip-Adapter-F: khớp gần với cách báo của code gốc; chọn epoch theo test làm số đẹp hơn thật.
+\textit{Tip-Adapter-F.}
+Under the original selection rule, our pipeline reaches \repro{oursFTest}\% with seed~1 and
+\repro{fTestMean}~$\pm$~\repro{fTestStd}\% over three seeds, compared with \repro{origF}\% for our run of the official
+code and \repro{paperF}\% in the log. The remaining gap of less than half a point is consistent with the random
+augmentation during fine-tuning, which also keeps the rerun of the official code below its own log.
+The selection rule matters more. Fig.~\ref{fig:tipf-epochs} shows that test accuracy fluctuates from epoch to epoch,
+and for two of the three seeds the epoch chosen on the validation set is not the best epoch on the test set.
+Selecting on the validation set lowers the mean accuracy to \repro{fValMean}~$\pm$~\repro{fValStd}\%,
+\repro{fGap} points below the test-selected value.
+The reporting rule adds further optimism: for seed~1, the test-selected keys reach only
+\repro{oursFTestResearch}\% once $\alpha$ and $\beta$ are re-searched on the validation set,
+yet the script reports \repro{oursFTest}\%, the larger of the two test accuracies.
+We regard the validation-selected numbers as the fair estimate of accuracy on unseen data and use this protocol for the new dataset.
+
+\resultfig{reproduction/tipf_epochs}{Top-1 accuracy of Tip-Adapter-F after each fine-tuning epoch on OxfordPets
+(16 shots, RN50), computed with the initial $\alpha$ and $\beta$. Circles mark the epoch selected on the validation
+set; crosses mark the epoch with the highest test accuracy, which the original code reports.}{fig:tipf-epochs}
+
+% Ý 5: kết luận tái lập + nối sang app (top-3, chi phí).
+\textit{Summary.}
+The reproduction confirms the main claim of the paper on this dataset: the ranking
+zero-shot CLIP $<$ Tip-Adapter $<$ Tip-Adapter-F holds for every seed, and Tip-Adapter-F with validation selection
+still improves on Tip-Adapter by \repro{fGain} points on average.
+Top-3 accuracy reaches \repro{tipTopThree}\% for the training-free Tip-Adapter, which supports showing three
+candidates in the application. Building the cache takes \repro{cacheSec}~s and fine-tuning \repro{trainSec}~s on
+our GPU, while the cache term adds about \repro{adapterUs}~$\mu$s per image when test images are processed in batches.
