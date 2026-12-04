@@ -5,6 +5,11 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 
 | Ngày | Quyết định | Lý do | Chốt |
 |---|---|---|---|
+| 2/12 | Đo tốc độ "thêm món": so `add_time_ms` của app với **tổng** thời gian để linear probe nhận được món mới (mã hoá ảnh món mới + train lại, C cố định và có dò C trên val), trên GPU và CPU; trung vị và p95 (`app/benchmark_speed.py`, bảng `app_speed`) | So đúng khoảng thời gian người dùng phải chờ; linear probe là baseline "train lại" nhóm đã chốt. Lưu ý khi viết report: thời gian thêm món của app chủ yếu nằm ở 10 lượt augmentation mỗi ảnh, trên CPU có thể chậm hơn linear probe với C cố định, nên không viết chung chung "thêm món nhanh hơn" mà dựa đúng số đo | TV4 |
+| 2/12 | Cách chọn ngưỡng "không chắc": thử 0.00–1.00 trên **val**, lấy ngưỡng có Youden J lớn nhất, với ca cần cảnh báo là "nhãn đúng không nằm trong top-3"; báo trên test một lần (`app/calibrate_threshold.py`) | App luôn hiện 3 gợi ý, người dùng chỉ phải tìm tay khi món đúng không có trong đó; J cân bằng giữa bắt được gợi ý hỏng và làm phiền vô ích; chọn trên val để không rò rỉ test | TV4 |
+| 2/12 | App dùng Tip-Adapter **không train**, không dùng Tip-Adapter-F | Thêm món chỉ cần nối key vào cache và thêm một hàng vào W, dùng được ngay. Bản F train key cho một danh mục cố định nên mỗi lần thêm món lại phải train lại | TV4 |
+| 2/12 | Món thêm qua app: key dựng bằng `build_cache` (trung bình 10 lượt augmentation như cache gốc), tối đa K ảnh mỗi món; có tên hiển thị và `prompt_name` tiếng Anh (tuỳ chọn) để điền vào prompt | Key món mới và món có sẵn tạo cùng một cách; món có nhiều ảnh hơn hẳn sẽ lấn phiếu trong phần cache; text encoder của CLIP học trên chú thích tiếng Anh | TV4 |
+| 2/12 | App lấy alpha, beta từ lần chạy Tip-Adapter chính của TV3 (tag `main`, cùng backbone, K, seed); ảnh mẫu trên giao diện là ảnh iconic của Grocery Store | App khớp với số trong report, không chọn gì trên test; ảnh iconic là ảnh sản phẩm chuẩn có sẵn trong dataset (MIT, trích Klasson et al.) | TV4 |
 | 2/12 | Nguồn CLIP: package `clip` của OpenAI cài bằng pip, ghim commit d05afc4 | Cài được trên Python 3.13 + numpy 2.3; cùng mã với bản trong code gốc; không phụ thuộc thư mục `third_party/` khi chạy app | TV2 |
 | 2/12 | Vector CLIP đổi sang float32 ngay sau encoder (code gốc giữ float16) | Ổn định số học, chạy được trên CPU cho app; tái lập trên OxfordPets vẫn khớp (chênh ≤ 0,2 điểm) | TV2 |
 | 2/12 | DataLoader giữ worker giữa các epoch (`persistent_workers`) | Trên Windows mỗi lần tạo worker mất ~7 s; dựng cache giảm 84 s → 20 s, Tip-Adapter-F 166 s → 32 s | TV2 |
@@ -28,6 +33,6 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 |---|---|---|
 | Grocery: nhãn mịn hay nhãn thô; cách tạo tập val | TV3 | 30/11 |
 | Mẫu câu prompt mặc định cho Grocery | TV3, TV1 | 1/12 |
-| Ngưỡng "không chắc" của app | TV4 | 4/12 |
+| Giá trị ngưỡng "không chắc" (cách chọn đã chốt 2/12): chạy `python app/calibrate_threshold.py --ood` khi có split và alpha, beta của TV3; app tạm dùng 0.5 | TV4 | 4/12 |
 | Số ảnh mỗi người và cách chọn ảnh trong user test | TV5 | 3/12 |
 | Group ID, tiêu đề report | TV5 | 6/12 |
