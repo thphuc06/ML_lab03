@@ -4,5 +4,40 @@
 % Đề mục 3.2 ý 4 và 3.3 ý 5.
 % =============================================================================
 
-\subsection{Metrics, Environment and Seeds}
-\todo{TV2: top-1 accuracy (paper metric), top-3 accuracy and macro-F1 (our additions) with formulas and meaning; runtime; seeds; software versions; GPU (RTX 5060).}
+\subsection{Metrics, Environment and Seeds}\label{sec:metrics}
+
+% Ý 1: metric của paper + 2 metric nhóm thêm, mỗi cái gắn với một lý do.
+\textit{Metrics.}
+Let $\hat{y}_i^{(k)}$ be the set of the $k$ highest-scoring classes for test image $i$, with label $y_i$, among $M$ test
+images. We report top-$k$ accuracy
+\begin{equation}
+  \mathrm{Acc@}k = \frac{100}{M} \sum_{i=1}^{M} \mathbf{1}\big[y_i \in \hat{y}_i^{(k)}\big].
+  \label{eq:topk}
+\end{equation}
+Top-1 accuracy is the metric of the paper and the only one used to compare with it.
+We add top-3 accuracy because the application proposes three candidates and the cashier picks one,
+so a prediction is useful whenever the correct product is among them.
+We also report macro-F1, the unweighted mean over classes of
+$F_1^{c} = 2P_cR_c/(P_c + R_c)$, where $P_c$ and $R_c$ are the precision and recall of class $c$;
+unlike accuracy, it gives rare classes the same weight as frequent ones, which matters on the imbalanced
+grocery data (Section~\ref{sec:results}).
+
+% Ý 2: đo thời gian gì, đo thế nào.
+\textit{Runtime.}
+We time three steps: building the cache (encoding the $NK$ images over 10 augmentation passes),
+fine-tuning Tip-Adapter-F for 20 epochs, and the adapter at inference, that is, the cache term of~\eqref{eq:tip-logits}
+for one image, excluding the CLIP encoder. GPU work is synchronized before each clock reading.
+
+% Ý 3: môi trường. Số phiên bản lấy từ trường env trong results/runs/*.json.
+\textit{Environment.}
+All experiments run on one NVIDIA GeForce RTX~5060 (8~GB) under Windows~11, with Python 3.13.9, PyTorch 2.11.0,
+CUDA 12.8 and the OpenAI CLIP package at commit d05afc4. Each run writes its configuration, metrics, timings,
+software versions and Git commit to a JSON record, from which all tables in this report are generated.
+
+% Ý 4: seed điều khiển cái gì, báo thế nào.
+\textit{Seeds.}
+The seed fixes the sampled cache images, the augmentation and the order of fine-tuning batches.
+We use seeds 1, 2 and 3 and report the mean and the sample standard deviation.
+Zero-shot CLIP uses no training image and therefore does not depend on the seed.
+Repeating a run with the same seed can still move the accuracy of Tip-Adapter-F by a few tenths of a point,
+because GPU kernels and parallel data loading are not fully deterministic.
