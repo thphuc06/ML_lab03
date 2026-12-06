@@ -159,14 +159,21 @@ python scripts/reproduce/run_ours.py --config configs/oxford_pets.yaml
 python scripts/reproduce/run_ours.py --config configs/oxford_pets.yaml --select-on test --only-f
 ```
 
-Kết quả (test top-1 %, seed 1) — sinh lại bằng `python scripts/make_tables.py` thành `report/tables/reproduction.tex`:
+Chạy thêm seed 2, 3 để báo trung bình ± độ lệch chuẩn (thêm `--seed <s>` vào cả hai lệnh trên), rồi sinh bảng và hình:
 
-| OxfordPets 16-shot, RN50 | Paper (`exp.log`) | Code gốc | Pipeline nhóm |
-|---|---|---|---|
-| Zero-shot CLIP | 85.83 | 85.72 | 85.75 |
-| Tip-Adapter | 88.14 | 88.17 | 88.28 |
-| Tip-Adapter-F, chọn epoch theo test (cách báo của code gốc) | 89.70 | 89.48 | 89.29 |
-| Tip-Adapter-F, chọn epoch theo val (protocol của nhóm) | – | – | 88.61 |
+```powershell
+python scripts/make_tables.py
+python scripts/reproduce/plot_reproduction.py
+```
+
+Kết quả (test top-1 %), sinh thành `report/tables/reproduction.tex`; phân tích chi tiết trong `notebooks/01_reproduction.ipynb`:
+
+| OxfordPets 16-shot, RN50 | Paper (`exp.log`) | Code gốc (seed 1) | Pipeline nhóm (seed 1) | Pipeline nhóm (seed 1–3) |
+|---|---|---|---|---|
+| Zero-shot CLIP | 85.83 | 85.72 | 85.75 | 85.75 ± 0.00 |
+| Tip-Adapter | 88.14 | 88.17 | 88.28 | 87.74 ± 0.79 |
+| Tip-Adapter-F, chọn epoch theo test (cách báo của code gốc) | 89.70 | 89.48 | 89.29 | 89.16 ± 0.14 |
+| Tip-Adapter-F, chọn epoch theo val (protocol của nhóm) | – | – | 88.61 | 88.83 ± 0.26 |
 
 ### 2. Thí nghiệm trên dataset mới (Grocery Store)
 

@@ -1,34 +1,35 @@
 # Môi trường chung: pipeline, thí nghiệm, notebook, backend của app.
 # torch và torchvision KHÔNG nằm ở đây: cài riêng theo GPU, xem README mục "Cài đặt".
-# TV2 chốt phiên bản cụ thể (pip freeze) trước 8/12.
+# Phiên bản đã chạy thử trên máy TV2 (Python 3.13.9, Windows 11, RTX 5060), chốt 6/12.
+# Đã cài và chạy cùng torch 2.11.0 + torchvision 0.26.0 (bản cu128).
 
 # Tính toán
-numpy<2.4            # bản mới hơn làm code gốc Tip-Adapter báo lỗi (đã gặp khi chạy thử)
-scipy
-scikit-learn
-pandas
-pyyaml
-tqdm
-pillow
-matplotlib
+numpy==2.3.5         # phải <2.4: bản mới hơn làm code gốc Tip-Adapter báo lỗi
+scipy==1.18.1
+scikit-learn==1.9.1
+pandas==3.1.2
+pyyaml==6.0.4
+tqdm==4.70.1
+pillow==13.0.0
+matplotlib==3.11.2
 
 # CLIP của OpenAI và phụ thuộc
-ftfy
-regex
+ftfy==6.3.1
+regex==2026.11.30
 clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6   # commit đã chạy thử 2/12
 
 # Chỉ code gốc Tip-Adapter (third_party/) cần, để chạy scripts/reproduce/run_original.ps1
-gdown
+gdown==6.5.2
 
 # Notebook
-jupyterlab
-ipykernel
+jupyterlab==4.6.6
+ipykernel==7.4.0
 
 # Backend của app
-fastapi
-uvicorn[standard]
-python-multipart
-pydantic>=2
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+pydantic==2.14.4
 
 # Package dùng chung của nhóm (src/tipgrocery), cài editable
 -e .

@@ -1,11 +1,12 @@
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Method & Paper log & Original code & Our pipeline \\
+ & Authors' & Original & Ours & Ours \\
+Method & log & code & (seed 1) & (3 seeds) \\
 \midrule
-Zero-shot CLIP & 85.83 & 85.72 & 85.75 \\
-Tip-Adapter & 88.14 & 88.17 & 88.28 \\
-Tip-Adapter-F$^{a}$ & 89.70 & 89.48 & 89.29 \\
-Tip-Adapter-F$^{b}$ & -- & -- & 88.61 \\
+Zero-shot CLIP & 85.83 & 85.72 & 85.75 & 85.75 $\pm$ 0.00 \\
+Tip-Adapter & 88.14 & 88.17 & 88.28 & 87.74 $\pm$ 0.79 \\
+Tip-Adapter-F$^{a}$ & 89.70 & 89.48 & 89.29 & 89.16 $\pm$ 0.14 \\
+Tip-Adapter-F$^{b}$ & -- & -- & 88.61 & 88.83 $\pm$ 0.26 \\
 \bottomrule
-\multicolumn{4}{@{}p{0.95\linewidth}@{}}{\footnotesize $^{a}$Epoch selected on the test set and reported as in the original code. $^{b}$Epoch, $\alpha$, $\beta$ selected on the validation set only.}
+\multicolumn{5}{@{}p{0.97\linewidth}@{}}{\footnotesize $^{a}$Epoch selected on the test set and reported as in the original code. $^{b}$Epoch, $\alpha$, $\beta$ selected on the validation set only. Last column: mean $\pm$ sample standard deviation over seeds 1--3.}
 \end{tabular}

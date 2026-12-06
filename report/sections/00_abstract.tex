@@ -1,9 +1,13 @@
-% =============================================================================
-% Abstract. Viết SAU CÙNG (7-8/12).
-% Chủ: TV5. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
-% Khoảng 150-200 từ: bài toán, phương pháp, kết quả chính (số), app.
-% Template IEEE: KHÔNG dùng ký hiệu, ký tự đặc biệt, chú thích hay công thức trong Abstract
-% (viết "alpha" bằng chữ nếu cần, không viết $\alpha$; không \cite trong Abstract).
-% =============================================================================
-
-\todo{TV5: problem, method (Tip-Adapter on CLIP), main results on Grocery Store, application and user-study outcome.}
+At a weighing counter, loose produce must be matched to the correct store
+catalog entry before a price label can be printed. We developed a prototype
+that uses Tip-Adapter with pretrained CLIP to suggest three catalog entries
+from a product photo. An operator confirms the match, and store staff can add
+a product from labeled photos without refitting the model. We reproduced
+Tip-Adapter on OxfordPets and plan to evaluate it on the produce subset of the
+Grocery Store Dataset. In a planned user study, the same participants will
+try manual catalog search and top-three suggestions. We will measure how long
+they take to select an entry and how often they select the correct one.
+\todo{Give the main Grocery Store test metric for Tip-Adapter and its
+baseline under the same backbone and number of shots.}
+\todo{Give the actual participant count and the main user-study results
+for selection time and correct-selection rate.}

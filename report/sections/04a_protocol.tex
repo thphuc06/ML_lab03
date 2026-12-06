@@ -4,5 +4,40 @@
 % Đề mục 3.2 ý 5 và 3.3 ý 4.
 % =============================================================================
 
-\subsection{Paper Protocol and Our Reproduction Protocol}
-\todo{TV2: 11 datasets and CoOp splits, shots, backbone, hyperparameters, hardware reported in the paper; which setting we reproduce (OxfordPets~\cite{parkhi2012pets} 16-shot, RN50) and every difference from the paper (e.g., epoch selection on validation instead of test).}
+\subsection{Paper Protocol and Our Reproduction Protocol}\label{sec:protocol}
+
+% Ý 1: paper làm thí nghiệm thế nào (đã đối chiếu §4.1 và Table 1 của bản arXiv 2207.09519).
+\textit{Paper protocol.}
+Zhang et al.~\cite{zhang2022tipadapter} evaluate on 11 image classification datasets: ImageNet, StanfordCars,
+UCF101, Caltech101, Flowers102, SUN397, DTD, EuroSAT, FGVCAircraft, OxfordPets and Food101.
+For each dataset, models are trained with 1, 2, 4, 8 and 16 shots per class and tested on the full test set;
+the official code uses the train, validation and test splits released by CoOp~\cite{zhou2022coop}.
+The visual encoder is a ResNet-50 (RN50), with other CLIP backbones compared only on ImageNet.
+Images are preprocessed as in CLIP, with random cropping, resizing and horizontal flipping.
+ImageNet uses an ensemble of prompts, while the other ten datasets each use a single handcrafted prompt.
+Tip-Adapter-F is fine-tuned with AdamW, a learning rate of 0.001, a cosine schedule and a batch size of 256,
+for 20 epochs (100 on EuroSAT). Training time and inference speed are measured on a single NVIDIA RTX~3090.
+
+% Ý 2: nhóm tái lập cái gì, vì sao chọn OxfordPets.
+\textit{Reproduced setting.}
+We reproduce the 16-shot RN50 result on OxfordPets~\cite{parkhi2012pets}, a fine-grained dataset of 37 cat and dog
+breeds. With 16 shots the cache holds 592 images; the validation and test sets contain 736 and 3{,}669 images.
+We chose this dataset because it is small enough for an 8~GB GPU, its classes are hard to separate from the class
+name alone, and the authors' released log reports its exact accuracies.
+We run two implementations under the same split, prompt, hyperparameters and search grid:
+the official code at commit d0e2d6f~\cite{tipadaptercode}, changing only the dataset path,
+and our pipeline (Section~\ref{sec:code}).
+
+% Ý 3: liệt kê MỌI chỗ khác paper/code gốc (đề yêu cầu ghi rõ).
+\textit{Differences from the paper.}
+Our protocol differs from the original in four points.
+(i)~\emph{Model selection.} We select the Tip-Adapter-F epoch, $\alpha$ and $\beta$ on the validation set only.
+For comparison, we also run the original rule, which selects the epoch on the test set, and mark it in every table.
+(ii)~\emph{Seeds.} The original code fixes seed~1. We report seed~1, whose cache images are identical to those of the
+original code, and the mean and standard deviation over seeds 1, 2 and 3.
+(iii)~\emph{Precision.} The original code keeps CLIP features in half precision; our pipeline casts them to
+single precision.
+(iv)~\emph{Hardware.} All runs use one NVIDIA RTX~5060 with 8~GB of memory instead of an RTX~3090
+(Section~\ref{sec:metrics}).
+In every run, the cache and the fine-tuning use only the sampled training images, and the test set is used only
+to report the final accuracy, except for the marked test-selected baseline in~(i).
