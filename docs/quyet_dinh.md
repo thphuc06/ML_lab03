@@ -5,6 +5,7 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 
 | Ngày | Quyết định | Lý do | Chốt |
 |---|---|---|---|
+| 7/12 | Ngưỡng "không chắc" của app: **0,72** (`python app/calibrate_threshold.py --ood`, theo cách chọn đã chốt 2/12; danh mục 16-shot seed 1, alpha, beta từ lượt Tip-Adapter chính của TV3). Kết quả ở `results/app_threshold.json` | J lớn nhất trên val tại 0,72–0,74, lấy ngưỡng nhỏ nhất theo quy tắc. Val chỉ có khoảng 10 ca cần cảnh báo nên ngưỡng còn nhiễu; test chạy một lần để báo số, không dùng để chọn | TV4 |
 | 2/12 | Đo tốc độ "thêm món": so `add_time_ms` của app với **tổng** thời gian để linear probe nhận được món mới (mã hoá ảnh món mới + train lại, C cố định và có dò C trên val), trên GPU và CPU; trung vị và p95 (`app/benchmark_speed.py`, bảng `app_speed`) | So đúng khoảng thời gian người dùng phải chờ; linear probe là baseline "train lại" nhóm đã chốt. Lưu ý khi viết report: thời gian thêm món của app chủ yếu nằm ở 10 lượt augmentation mỗi ảnh, trên CPU có thể chậm hơn linear probe với C cố định, nên không viết chung chung "thêm món nhanh hơn" mà dựa đúng số đo | TV4 |
 | 2/12 | Cách chọn ngưỡng "không chắc": thử 0.00–1.00 trên **val**, lấy ngưỡng có Youden J lớn nhất, với ca cần cảnh báo là "nhãn đúng không nằm trong top-3"; báo trên test một lần (`app/calibrate_threshold.py`) | App luôn hiện 3 gợi ý, người dùng chỉ phải tìm tay khi món đúng không có trong đó; J cân bằng giữa bắt được gợi ý hỏng và làm phiền vô ích; chọn trên val để không rò rỉ test | TV4 |
 | 2/12 | App dùng Tip-Adapter **không train**, không dùng Tip-Adapter-F | Thêm món chỉ cần nối key vào cache và thêm một hàng vào W, dùng được ngay. Bản F train key cho một danh mục cố định nên mỗi lần thêm món lại phải train lại | TV4 |
@@ -36,6 +37,6 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 | Việc | Ai | Hạn |
 |---|---|---|
 | Mẫu câu prompt mặc định cho Grocery | TV3, TV1 | 1/12 |
-| Giá trị ngưỡng "không chắc" (cách chọn đã chốt 2/12): chạy `python app/calibrate_threshold.py --ood` khi có split và alpha, beta của TV3; app tạm dùng 0.5 | TV4 | 4/12 |
+| ~~Giá trị ngưỡng "không chắc" (cách chọn đã chốt 2/12): chạy `python app/calibrate_threshold.py --ood` khi có split và alpha, beta của TV3; app tạm dùng 0.5~~ Đã chốt 7/12: 0,72 (xem bảng trên) | TV4 | 4/12 |
 | Số ảnh mỗi người và cách chọn ảnh trong user test | TV5 | 3/12 |
 | Group ID, tiêu đề report | TV5 | 6/12 |

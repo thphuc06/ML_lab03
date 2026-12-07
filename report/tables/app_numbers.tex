@@ -1,0 +1,73 @@
+% Sinh bởi app/make_app_numbers.py (TV4) từ results/app_threshold.json, results/app_speed.json. Không sửa tay.
+% Dùng: \appnum{<khoá>}. Khoá không tồn tại -> ?? đỏ.
+\providecommand{\appnum}[1]{\ifcsname app@#1\endcsname\csname app@#1\endcsname\else\textbf{\textcolor{red}{??}}\fi}
+\expandafter\def\csname app@thr\endcsname{0.72}
+\expandafter\def\csname app@thrValN\endcsname{208}
+\expandafter\def\csname app@thrTestN\endcsname{1704}
+\expandafter\def\csname app@thrValAlert\endcsname{24.0}
+\expandafter\def\csname app@thrValRecall\endcsname{70.0}
+\expandafter\def\csname app@thrValFalse\endcsname{21.7}
+\expandafter\def\csname app@thrTestAlert\endcsname{22.6}
+\expandafter\def\csname app@thrTestRecall\endcsname{54.9}
+\expandafter\def\csname app@thrTestFalse\endcsname{19.9}
+\expandafter\def\csname app@thrTestEvents\endcsname{133}
+\expandafter\def\csname app@thrTestCaught\endcsname{73}
+\expandafter\def\csname app@thrTestTopThreeConfident\endcsname{95.5}
+\expandafter\def\csname app@thrTestTopOneConfident\endcsname{82.5}
+\expandafter\def\csname app@appTestTopOne\endcsname{72.77}
+\expandafter\def\csname app@appTestTopThree\endcsname{92.19}
+\expandafter\def\csname app@thrTies\endcsname{0.72, 0.73, 0.74}
+\expandafter\def\csname app@thrValEvents\endcsname{10}
+\expandafter\def\csname app@thrValCaught\endcsname{7}
+\expandafter\def\csname app@oodN\endcsname{781}
+\expandafter\def\csname app@oodAlert\endcsname{96.5}
+\expandafter\def\csname app@gpu\endcsname{NVIDIA GeForce RTX 3060}
+\expandafter\def\csname app@cpu\endcsname{Intel(R) Core(TM) i5-14400F}
+\expandafter\def\csname app@python\endcsname{3.12.10}
+\expandafter\def\csname app@torch\endcsname{2.11.0}
+\expandafter\def\csname app@cuda\endcsname{12.8}
+\expandafter\def\csname app@nProducts\endcsname{34}
+\expandafter\def\csname app@nKeys\endcsname{544}
+\expandafter\def\csname app@nPredImages\endcsname{100}
+\expandafter\def\csname app@augmentEpoch\endcsname{10}
+\expandafter\def\csname app@repeatsAdd\endcsname{5}
+\expandafter\def\csname app@lpTrainN\endcsname{560}
+\expandafter\def\csname app@lpClasses\endcsname{35}
+\expandafter\def\csname app@lpNewImages\endcsname{16}
+\expandafter\def\csname app@lpC\endcsname{1000}
+\expandafter\def\csname app@predZeroShotGpu\endcsname{8.9}
+\expandafter\def\csname app@predZeroShotGpuP95\endcsname{11.1}
+\expandafter\def\csname app@predTipGpu\endcsname{8.9}
+\expandafter\def\csname app@predTipGpuP95\endcsname{11.3}
+\expandafter\def\csname app@cacheStepGpu\endcsname{0.129}
+\expandafter\def\csname app@addFourGpu\endcsname{218}
+\expandafter\def\csname app@addFourGpuP95\endcsname{238}
+\expandafter\def\csname app@addEightGpu\endcsname{347}
+\expandafter\def\csname app@addEightGpuP95\endcsname{365}
+\expandafter\def\csname app@addSixteenGpu\endcsname{593}
+\expandafter\def\csname app@addSixteenGpuP95\endcsname{612}
+\expandafter\def\csname app@addOneViewFourGpu\endcsname{23.5}
+\expandafter\def\csname app@addOneViewEightGpu\endcsname{39.6}
+\expandafter\def\csname app@addOneViewSixteenGpu\endcsname{64.8}
+\expandafter\def\csname app@lpFixedGpu\endcsname{330}
+\expandafter\def\csname app@lpSearchGpu\endcsname{784}
+\expandafter\def\csname app@addVsLpFixedGpu\endcsname{1.8}
+\expandafter\def\csname app@oneViewSpeedupGpu\endcsname{9.2}
+\expandafter\def\csname app@predZeroShotCpu\endcsname{45.6}
+\expandafter\def\csname app@predZeroShotCpuP95\endcsname{54.0}
+\expandafter\def\csname app@predTipCpu\endcsname{44.6}
+\expandafter\def\csname app@predTipCpuP95\endcsname{54.7}
+\expandafter\def\csname app@cacheStepCpu\endcsname{0.046}
+\expandafter\def\csname app@addFourCpu\endcsname{1611}
+\expandafter\def\csname app@addFourCpuP95\endcsname{1656}
+\expandafter\def\csname app@addEightCpu\endcsname{3386}
+\expandafter\def\csname app@addEightCpuP95\endcsname{8111}
+\expandafter\def\csname app@addSixteenCpu\endcsname{6132}
+\expandafter\def\csname app@addSixteenCpuP95\endcsname{14018}
+\expandafter\def\csname app@addOneViewFourCpu\endcsname{173}
+\expandafter\def\csname app@addOneViewEightCpu\endcsname{342}
+\expandafter\def\csname app@addOneViewSixteenCpu\endcsname{657}
+\expandafter\def\csname app@lpFixedCpu\endcsname{892}
+\expandafter\def\csname app@lpSearchCpu\endcsname{1352}
+\expandafter\def\csname app@addVsLpFixedCpu\endcsname{6.9}
+\expandafter\def\csname app@oneViewSpeedupCpu\endcsname{9.3}

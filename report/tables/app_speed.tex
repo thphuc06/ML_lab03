@@ -1,0 +1,18 @@
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Operation & GPU & CPU \\
+\midrule
+Prediction, zero-shot CLIP & 8.9 (11.1) & 45.6 (54.0) \\
+Prediction, Tip-Adapter & 8.9 (11.3) & 44.6 (54.7) \\
+\quad cache step only$^{a}$ & 0.129 & 0.046 \\
+\midrule
+Add a product, 4 images & 218 (238) & 1611 (1656) \\
+Add a product, 8 images & 347 (365) & 3386 (8111) \\
+Add a product, 16 images & 593 (612) & 6132 (14018) \\
+\quad 16 images, one view$^{b}$ & 64.8 (67.8) & 657 (665) \\
+\midrule
+Linear probe, 16 images, fixed $C$$^{c}$ & 330 (334) & 892 (898) \\
+Linear probe, 16 images, search $C$$^{c}$ & 784 (799) & 1352 (1361) \\
+\bottomrule
+\multicolumn{3}{@{}p{0.95\linewidth}@{}}{\footnotesize Milliseconds, median (95th percentile). GPU: NVIDIA GeForce RTX 3060; CPU: Intel(R) Core(TM) i5-14400F. Catalogue of 34 products (544 cached images). Prediction covers preprocessing, CLIP encoding and the cache, not upload or image decoding. Adding a product (as in the app) averages 10 augmented views per image and involves no training. $^{a}$Median extra time of the cache over zero-shot scoring, on already encoded features. $^{b}$One view per image instead of 10 augmented views. $^{c}$Time until a new product is recognised by a conventionally trained classifier: encode its images once, then retrain logistic regression (scikit-learn, CPU) on 560 few-shot features of 35 classes, with a fixed $C$ or a search over 7 values on the validation set.}
+\end{tabular}
