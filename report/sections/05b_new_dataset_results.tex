@@ -1,17 +1,58 @@
-% =============================================================================
-% V.B Results on the New Dataset
-% Chủ: TV3. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
-% So với baseline và giải thích. So khác dataset phải ghi rõ là không so trực tiếp được.
-% =============================================================================
+% V.B Results on the New Dataset (TV3)
+% python scripts/make_grocery_results.py regenerates the table, the figure and every number in this
+% section (macros \gn{...} in report/tables/grocery_numbers.tex). Do not type numbers by hand.
 
 \subsection{Results on the New Dataset}
-\todo{TV3: zero-shot CLIP vs. Tip-Adapter vs. Tip-Adapter-F vs. linear probe; accuracy vs. shots; mean $\pm$ std over seeds; correct and incorrect examples; error analysis. State that results on different datasets are not directly comparable.}
+\inputtable{grocery_numbers}
+
+Table~\ref{tab:grocery-main} reports test performance of zero-shot CLIP,
+Tip-Adapter, Tip-Adapter-F, and linear probe on the \gn{test-images} Grocery test
+images. The few-shot methods use the same $K$ training images per class
+within each seed and share the RN50 backbone. Hyperparameters are selected
+on the validation split. We report the mean and sample standard
+deviation across seeds 1, 2, and 3. Zero-shot CLIP uses the same
+text classifier at every shot count, so we show it once in the table.
+The OxfordPets reproduction in Section~\ref{sec:reproduction} uses a different
+dataset and protocol, so its numbers are not directly comparable with these.
 
 \begin{table}[htbp]
   \centering
-  \caption{Results on the Grocery Store produce subset. \todo{TV3}}
+  \caption{Grocery test performance in percent, reported as mean $\pm$ sample standard deviation over three seeds. $K$ is the number of training images per class. Zero-shot CLIP uses no training images, so its result does not depend on the seed.}
   \label{tab:grocery-main}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
   \inputtable{grocery_main}
 \end{table}
 
-\resultfig{grocery/acc_vs_shots}{Top-1 accuracy versus number of shots. \todo{TV3}}{fig:grocery-shots}
+Fig.~\ref{fig:grocery-shots} shows that mean top-1 accuracy increases
+with $K$ for all three few-shot methods. Tip-Adapter-F has the highest
+mean top-1 at $K=1,2,4$; with one image per class it reaches \gn{tipf-k1-top1}\%,
+against \gn{zs-k1-top1}\% for zero-shot CLIP and \gn{lp-k1-top1}\% for the
+linear probe. The linear probe catches up as $K$ grows: it leads at $K=8$, and at
+$K=16$ the two methods differ by less than one standard deviation
+(\gn{lp-k16-top1}\% versus \gn{tipf-k16-top1}\%).
+Tip-Adapter-F has the highest mean top-3 at every shot count.
+At 16 shots it reaches \gn{tipf-k16-top3}\% mean top-3, compared with
+\gn{lp-k16-top3}\% for the linear probe. This metric reflects whether the
+correct produce class appears among the three choices shown to the shopper.
+
+\resultfig{grocery/acc_vs_shots}{Grocery test top-1 accuracy versus the number of training images per class. Error bars show one sample standard deviation across three seeds.}{fig:grocery-shots}
+
+\emph{Error analysis.}
+For Tip-Adapter-F at $K=16$ and seed~1, the correct label appeared at
+rank two or three for \gn{err-recovered} of the \gn{err-total} rank-one errors.
+The remaining \gn{err-missed} images missed all three ranks. The most frequent
+errors, from true class to first prediction, were
+\gn{pair1-true} to \gn{pair1-pred} (\gn{pair1-count}/\gn{pair1-total}),
+\gn{pair2-true} to \gn{pair2-pred} (\gn{pair2-count}/\gn{pair2-total}),
+\gn{pair3-true} to \gn{pair3-pred} (\gn{pair3-count}/\gn{pair3-total}), and
+\gn{pair4-true} to \gn{pair4-pred} (\gn{pair4-count}/\gn{pair4-total}).
+
+For \texttt{\gn{ex1-file}} (true class: \gn{ex1-truth}), the model ranked
+\gn{ex1-top1}, \gn{ex1-top2}, and \gn{ex1-top3}.
+For \texttt{\gn{ex2-file}} (true class: \gn{ex2-truth}), it ranked
+\gn{ex2-top1}, \gn{ex2-top2}, and \gn{ex2-top3}, so the correct class was
+still among the three suggestions.
+For \texttt{\gn{ex3-file}} (true class: \gn{ex3-truth}), it ranked
+\gn{ex3-top1}, \gn{ex3-top2}, and \gn{ex3-top3}, omitting the correct class.
+\todo{TV3: explain why these classes are confused (colour, shape, varieties merged into one coarse label).}

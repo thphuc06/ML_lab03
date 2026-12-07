@@ -1,0 +1,36 @@
+{
+  "run_id": "20261205-175127_TV3_grocery_linear_probe_RN50_k1_s1",
+  "owner": "TV3",
+  "tag": "main",
+  "dataset": "grocery",
+  "method": "linear_probe",
+  "backbone": "RN50",
+  "shots": 1,
+  "seed": 1,
+  "hparams": {
+    "C": 0.1,
+    "select_on": "val"
+  },
+  "metrics": {
+    "val_top1": 41.34615659713745,
+    "val_top3": 68.75,
+    "val_macro_f1": 38.397862185894645,
+    "test_top1": 40.727698802948,
+    "test_top3": 60.328638553619385,
+    "test_macro_f1": 41.16278233727499
+  },
+  "timing": {
+    "train_encode_s": 0.6742711000006238,
+    "train_s": 21.969794500000717,
+    "test_inference_s": 0.01676669999869773
+  },
+  "env": {
+    "python": "3.13.1",
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "git_commit": "cb3fc9e"
+  },
+  "notes": ""
+}

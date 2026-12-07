@@ -1,0 +1,36 @@
+{
+  "run_id": "20261205-175921_TV3_grocery_zero_shot_RN50_k16_s1",
+  "owner": "TV3",
+  "tag": "main",
+  "dataset": "grocery",
+  "method": "zero_shot",
+  "backbone": "RN50",
+  "shots": 16,
+  "seed": 1,
+  "hparams": {
+    "prompt_key": "grocery",
+    "prompt_templates": [
+      "a photo of a {}, a type of fruit or vegetable."
+    ]
+  },
+  "metrics": {
+    "val_top1": 65.38462042808533,
+    "val_top3": 85.57692766189575,
+    "val_macro_f1": 61.507019357137736,
+    "test_top1": 57.62910842895508,
+    "test_top3": 85.21127104759216,
+    "test_macro_f1": 49.914829472244946
+  },
+  "timing": {
+    "test_inference_s": 0.003848399999696994
+  },
+  "env": {
+    "python": "3.13.1",
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "git_commit": "cb3fc9e"
+  },
+  "notes": ""
+}
