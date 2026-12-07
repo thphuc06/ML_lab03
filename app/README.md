@@ -32,7 +32,8 @@ nằm sẵn trong đó). Thêm:
 | `backend/schemas.py` | Kiểu dữ liệu request/response (hợp đồng API) |
 | `backend/study.py` | Kế hoạch lượt thử cho màn hình Thử nghiệm (chọn ảnh test, đối trọng thứ tự) |
 | `calibrate_threshold.py` | Chọn ngưỡng "không chắc" trên val, báo trên test (`results/app_threshold.json`) |
-| `benchmark_speed.py` | Đo tốc độ cho report mục VI.D |
+| `benchmark_speed.py` | Đo tốc độ cho report mục VI.D (`results/app_speed.json`) |
+| `make_app_numbers.py` | Sinh macro `\appnum{...}` cho số liệu trong phần chữ của report mục VI (`report/tables/app_numbers.tex`) |
 | `make_architecture_figure.py` | Vẽ hình kiến trúc app cho report mục VI.C (`report/figures/app/architecture.pdf`) |
 | `smoke_test.py` | Kiểm thử nhanh mọi route của backend, không đụng dữ liệu thật (mục "Kiểm thử") |
 | `frontend/` | Giao diện React (Vite): 4 màn hình, chi tiết trong [frontend/README.md](frontend/README.md) |
@@ -79,9 +80,12 @@ File split, file tên lớp, backbone, K hay seed đổi thì store tự dựng 
 
 **alpha, beta, ngưỡng.** alpha, beta lấy từ lần chạy Tip-Adapter chính của TV3 (`results/runs/*.json`,
 tag `main`, cùng backbone, K, seed; đã chọn trên val). Chưa có thì dùng `init_alpha`, `init_beta` trong config.
-Ngưỡng "không chắc" đọc từ `store/threshold.json`, do `calibrate_threshold.py` chọn trên val (mục bên
-dưới); chưa chạy script thì tạm dùng 0.5. Xem giá trị đang dùng bằng `/api/health` hoặc lệnh
-`python -m app.backend.catalog`.
+Ngưỡng "không chắc" do `calibrate_threshold.py` chọn trên val (mục bên dưới; giá trị chốt 7/12 là 0.72,
+xem `docs/quyet_dinh.md`). Backend đọc lần lượt `store/threshold.json`, rồi `results/app_threshold.json`
+(đã commit, nên máy vừa clone cũng dùng đúng ngưỡng này), cuối cùng tạm dùng 0.5. Mỗi file ghi kèm
+`catalog_key` (cấu hình dựng danh mục + alpha, beta); file nào có khoá không khớp danh mục đang chạy thì
+bị bỏ qua và backend in cảnh báo, nên không bao giờ dùng nhầm ngưỡng chọn cho cấu hình khác. Xem giá trị
+đang dùng bằng `/api/health` hoặc lệnh `python -m app.backend.catalog` (trường `threshold_source`).
 
 **Thêm món không train.** Ảnh mẫu được mã hoá thành key bằng `tipgrocery.cache.build_cache` (trung bình
 10 lượt augmentation, như cache gốc), nối vào cache bằng `add_class`; vector chữ của `prompt_name` được
@@ -168,10 +172,13 @@ Thêm `--device cpu` để kiểm trên CPU. Các script `calibrate_threshold.py
 Kiểm frontend (trong `app/frontend`): `npm run lint` (không có cảnh báo) và `npm run build` (build được).
 Trước khi mở PR: chạy cả hai lệnh trên, rồi mở app thử đủ bốn màn hình.
 
-## Khi TV3 giao file split
+## Sinh lại kết quả của app
 
-Danh mục 50 món tự dựng lần đầu chạy backend. Sau đó chạy lần lượt rồi commit các file kết quả
-(`results/app_threshold.json`, `results/app_speed.json`, `report/tables/app_speed.tex`, `results/runs.csv`):
+Với split của TV3 (`data/splits/grocery_produce.json`), danh mục có 34 món (34 nhãn thô rau củ quả),
+16 ảnh mẫu mỗi món, tự dựng lần đầu chạy backend. Các kết quả của app cho report đã chạy ngày 7/12 trên
+RTX 3060 và đã commit. Khi split, alpha/beta (TV3), tên lớp (TV1) hoặc prompt đổi, chạy lại lần lượt rồi
+commit `results/app_threshold.json`, `results/app_speed.json`, `results/runs.csv`,
+`report/tables/app_speed.tex`, `report/tables/app_numbers.tex`:
 
 ```powershell
 python app/smoke_test.py --with-split
@@ -189,7 +196,18 @@ python app/benchmark_speed.py
 python scripts/make_tables.py
 ```
 
-Chạy lại `calibrate_threshold.py` khi split, alpha/beta (kết quả của TV3) hoặc tên lớp (TV1) đổi.
+```powershell
+python app/make_app_numbers.py
+```
+
+`make_tables.py` sinh bảng `app_speed` (cùng bảng của TV2) và gom `results/runs.csv`; `make_app_numbers.py`
+sinh macro `\appnum{<khoá>}` cho số trong phần chữ của mục VI (in danh sách khoá khi chạy). Không gõ số tay
+vào report. Mỗi file `.tex` muốn dùng macro thì nạp ở đầu file:
+
+```latex
+\IfFileExists{tables/app_numbers.tex}{\input{tables/app_numbers.tex}}{%
+  \providecommand{\appnum}[1]{\textbf{\textcolor{red}{??}}}}
+```
 
 ## Ngưỡng "không chắc" (chọn trên val)
 
@@ -206,9 +224,12 @@ python app/calibrate_threshold.py --ood
 - Ảnh val trùng ảnh cache (nếu có) bị loại và in cảnh báo.
 - `--ood`: đo thêm tỉ lệ báo "không chắc" trên ảnh hàng đóng gói (Packages) trong danh sách test gốc của
   dataset: món ngoài danh mục, mọi gợi ý đều sai.
-- Ghi `results/app_threshold.json` (commit, cho report mục VI) và `store/threshold.json` (backend dùng).
+- Ghi `results/app_threshold.json` (commit, cho report mục VI, và để máy vừa clone dùng đúng ngưỡng) và
+  `store/threshold.json` (backend dùng), cả hai kèm `catalog_key`.
   `--store` chọn danh mục khác, `--dry-run` chỉ in, `--event top1` lấy "gợi ý đầu sai" làm ca cần cảnh báo
   (để so sánh). Chạy lại khi split, alpha/beta hoặc danh mục Grocery đổi.
+- Lưu ý khi viết report: val chỉ có 208 ảnh, trong đó khoảng 10 ca cần cảnh báo, nên ngưỡng chọn trên một
+  mẫu nhỏ; số báo trên test (`\appnum{thrTestRecall}`, ...) mới là số đánh giá.
 
 Cần file split của TV3 (dùng tập val). Chưa có thì script báo lỗi và dừng.
 
@@ -217,7 +238,7 @@ Cần file split của TV3 (dùng tập val). Chưa có thì script báo lỗi v
 `GET /api/study/trials?participant_id=P01` trả kế hoạch lượt thử của một người, theo `user_study/protocol.md`:
 
 - Hai khối: `manual` (tìm trong danh mục) và `top3` (chọn trong gợi ý), mỗi khối `n_per_mode` ảnh
-  (mặc định 10, **chờ TV5 chốt**).
+  (mặc định 10, theo kế hoạch trong mục VI.E của report; **TV5 chốt** sau buổi tập dượt).
 - Ảnh lấy từ tập **test** (không nằm trong cache), chỉ của các món Grocery có trong danh mục. Một bộ ảnh
   chung cho mọi người, cố định theo seed, trải đều qua các lớp.
 - Bộ ảnh chia hai nửa X, Y không trùng nhau, để người thử không gặp lại cùng một ảnh ở khối sau.
@@ -233,6 +254,30 @@ Cần file split của TV3 (dùng tập val). Chưa có thì script báo lỗi v
 **Không thêm/xoá món trong lúc chạy user test**: danh sách ảnh tính theo danh mục hiện tại. Nên dùng
 danh mục riêng cho buổi test: `$env:APP_STORE_DIR = "app/backend/store/study"`. **Giữ nguyên số ảnh mỗi khối
 cho mọi người thử**: kế hoạch lượt thử (và việc làm tiếp khi bị ngắt) phụ thuộc con số này.
+
+### Chạy buổi user test (TV5)
+
+Ở thư mục gốc repo, đã kích hoạt `.venv`. Danh mục riêng tự dựng lần đầu (~40 giây trên GPU) và tự dùng ngưỡng
+trong `results/app_threshold.json`; kiểm bằng dòng trạng thái trên đầu app ("Ngưỡng 'không chắc': 0.72").
+
+1. **Tập dượt** (log nháp ghi ra chỗ khác, không lẫn vào dữ liệu thật):
+
+   ```powershell
+   $env:APP_STORE_DIR = "app/backend/store/study"; $env:APP_STUDY_DIR = "app/backend/store/pilot_logs"; uvicorn app.backend.main:app --port 8000
+   ```
+
+2. **Buổi thật**: mở terminal mới (để không còn `APP_STUDY_DIR` của buổi tập), log ghi vào `user_study/responses/`:
+
+   ```powershell
+   $env:APP_STORE_DIR = "app/backend/store/study"; uvicorn app.backend.main:app --port 8000
+   ```
+
+3. Terminal thứ hai: `cd app/frontend` rồi `npm run dev`, mở http://localhost:5173, tab **Thử nghiệm**.
+   Nhập mã người thử (P01, P02, ...) và số ảnh mỗi khối (giữ nguyên cho mọi người).
+4. Hết buổi: commit `user_study/responses/*.csv` (chỉ có mã ẩn danh).
+
+Lưu ý: tên món trong danh mục là tên tiếng Anh (lấy từ `configs/grocery_classnames.yaml`), cả hai khối
+dùng cùng danh mục này.
 
 ## Đo tốc độ (report mục VI)
 
@@ -292,6 +337,7 @@ không biết phải build lại):
 | `npm run dev` báo cổng 5173 đang bận | Còn một Vite cũ đang chạy: đóng terminal đó. Cổng cố định vì backend chỉ cho phép (CORS) `localhost:5173` |
 | `uvicorn` báo cổng 8000 đang bận | Còn một backend cũ đang chạy: đóng terminal đó |
 | Camera không bật | Chỉ bật được ở `localhost` hoặc `https`, và trình duyệt phải được cho phép dùng camera. Không được thì dùng nút "Tải ảnh" |
+| Dòng trạng thái báo ngưỡng 0.50 thay vì 0.72 | Backend in cảnh báo `... không khớp danh mục hiện tại`: split, tên lớp, prompt hoặc alpha/beta đã đổi so với lúc chọn ngưỡng. Chạy lại `python app/calibrate_threshold.py --ood` (thêm `--store app/backend/store/study` cho danh mục user test) |
 | Danh mục rỗng, màn hình Thử nghiệm báo 409 | Chưa có `data/splits/grocery_produce.json` của TV3. Vẫn thêm món tay được |
 | Khởi động backend lâu | Lần đầu tải CLIP (~244 MB) và dựng cache từ split; các lần sau nạp lại từ `store/` |
 | Danh mục sai sau khi đổi split, tên lớp | Thường tự dựng lại; muốn chắc thì chạy `python -m app.backend.catalog --rebuild` (giữ món đã thêm tay) |

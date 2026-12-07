@@ -1,0 +1,979 @@
+{
+  "threshold": 0.72,
+  "criterion": "max Youden J on val (recall of alerts minus false-alert rate), ties -> smallest threshold",
+  "event": "true label not in top-3",
+  "score": "softmax probability of the top-1 suggestion",
+  "catalog": {
+    "backbone": "RN50",
+    "shots": 16,
+    "seed": 1,
+    "alpha": 3.466,
+    "beta": 6.8965000000000005,
+    "hparams_source": "results/runs/20261205-175925_TV3_grocery_tip_adapter_RN50_k16_s1.json"
+  },
+  "catalog_key": {
+    "signature": {
+      "version": 1,
+      "backbone": "RN50",
+      "templates": [
+        "a photo of a {}, a type of fruit or vegetable."
+      ],
+      "shots": 16,
+      "seed": 1,
+      "augment_epoch": 10,
+      "split_sha1": "e04fbee34d009d659aabcb987ae8b8c556918c5b",
+      "classnames_sha1": "b7d0059fc44e2f89b9640e91221929051ace7eb1"
+    },
+    "alpha": 3.466,
+    "beta": 6.8965000000000005
+  },
+  "n_val": 208,
+  "n_test": 1704,
+  "n_val_leaked_removed": 0,
+  "val": {
+    "threshold": 0.72,
+    "alert_rate": 24.03846153846154,
+    "recall": 70.0,
+    "false_alert": 21.71717171717172,
+    "j": 48.28282828282828,
+    "top1_confident": 84.81012658227847,
+    "top3_confident": 98.10126582278481
+  },
+  "test": {
+    "threshold": 0.72,
+    "alert_rate": 22.593896713615024,
+    "recall": 54.88721804511278,
+    "false_alert": 19.859961807765757,
+    "j": 35.027256237347025,
+    "top1_confident": 82.48673237300986,
+    "top3_confident": 95.4510993176649
+  },
+  "test_no_threshold": {
+    "top1": 72.76995305164318,
+    "top3": 92.19483568075117
+  },
+  "val_curve": [
+    {
+      "threshold": 0.0,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.01,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.02,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.03,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.04,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.05,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.06,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.07,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.08,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.09,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.1,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.11,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.12,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.13,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.14,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.15,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.16,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.17,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.18,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.19,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.2,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.21,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.22,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.23,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.24,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.25,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.26,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.27,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.28,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.29,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.3,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.31,
+      "alert_rate": 0.0,
+      "recall": 0.0,
+      "false_alert": 0.0,
+      "j": 0.0,
+      "top1_confident": 76.4423076923077,
+      "top3_confident": 95.1923076923077
+    },
+    {
+      "threshold": 0.32,
+      "alert_rate": 0.4807692307692308,
+      "recall": 0.0,
+      "false_alert": 0.5050505050505051,
+      "j": -0.5050505050505051,
+      "top1_confident": 76.81159420289855,
+      "top3_confident": 95.16908212560386
+    },
+    {
+      "threshold": 0.33,
+      "alert_rate": 0.4807692307692308,
+      "recall": 0.0,
+      "false_alert": 0.5050505050505051,
+      "j": -0.5050505050505051,
+      "top1_confident": 76.81159420289855,
+      "top3_confident": 95.16908212560386
+    },
+    {
+      "threshold": 0.34,
+      "alert_rate": 0.4807692307692308,
+      "recall": 0.0,
+      "false_alert": 0.5050505050505051,
+      "j": -0.5050505050505051,
+      "top1_confident": 76.81159420289855,
+      "top3_confident": 95.16908212560386
+    },
+    {
+      "threshold": 0.35,
+      "alert_rate": 0.4807692307692308,
+      "recall": 0.0,
+      "false_alert": 0.5050505050505051,
+      "j": -0.5050505050505051,
+      "top1_confident": 76.81159420289855,
+      "top3_confident": 95.16908212560386
+    },
+    {
+      "threshold": 0.36,
+      "alert_rate": 0.4807692307692308,
+      "recall": 0.0,
+      "false_alert": 0.5050505050505051,
+      "j": -0.5050505050505051,
+      "top1_confident": 76.81159420289855,
+      "top3_confident": 95.16908212560386
+    },
+    {
+      "threshold": 0.37,
+      "alert_rate": 0.9615384615384616,
+      "recall": 0.0,
+      "false_alert": 1.0101010101010102,
+      "j": -1.0101010101010102,
+      "top1_confident": 77.18446601941747,
+      "top3_confident": 95.14563106796116
+    },
+    {
+      "threshold": 0.38,
+      "alert_rate": 0.9615384615384616,
+      "recall": 0.0,
+      "false_alert": 1.0101010101010102,
+      "j": -1.0101010101010102,
+      "top1_confident": 77.18446601941747,
+      "top3_confident": 95.14563106796116
+    },
+    {
+      "threshold": 0.39,
+      "alert_rate": 0.9615384615384616,
+      "recall": 0.0,
+      "false_alert": 1.0101010101010102,
+      "j": -1.0101010101010102,
+      "top1_confident": 77.18446601941747,
+      "top3_confident": 95.14563106796116
+    },
+    {
+      "threshold": 0.4,
+      "alert_rate": 1.4423076923076923,
+      "recall": 10.0,
+      "false_alert": 1.0101010101010102,
+      "j": 8.98989898989899,
+      "top1_confident": 77.5609756097561,
+      "top3_confident": 95.60975609756098
+    },
+    {
+      "threshold": 0.41,
+      "alert_rate": 1.9230769230769231,
+      "recall": 10.0,
+      "false_alert": 1.5151515151515151,
+      "j": 8.484848484848484,
+      "top1_confident": 77.94117647058823,
+      "top3_confident": 95.58823529411765
+    },
+    {
+      "threshold": 0.42,
+      "alert_rate": 2.403846153846154,
+      "recall": 10.0,
+      "false_alert": 2.0202020202020203,
+      "j": 7.979797979797979,
+      "top1_confident": 78.32512315270937,
+      "top3_confident": 95.56650246305419
+    },
+    {
+      "threshold": 0.43,
+      "alert_rate": 2.8846153846153846,
+      "recall": 10.0,
+      "false_alert": 2.525252525252525,
+      "j": 7.474747474747475,
+      "top1_confident": 78.21782178217822,
+      "top3_confident": 95.54455445544554
+    },
+    {
+      "threshold": 0.44,
+      "alert_rate": 2.8846153846153846,
+      "recall": 10.0,
+      "false_alert": 2.525252525252525,
+      "j": 7.474747474747475,
+      "top1_confident": 78.21782178217822,
+      "top3_confident": 95.54455445544554
+    },
+    {
+      "threshold": 0.45,
+      "alert_rate": 2.8846153846153846,
+      "recall": 10.0,
+      "false_alert": 2.525252525252525,
+      "j": 7.474747474747475,
+      "top1_confident": 78.21782178217822,
+      "top3_confident": 95.54455445544554
+    },
+    {
+      "threshold": 0.46,
+      "alert_rate": 3.3653846153846154,
+      "recall": 10.0,
+      "false_alert": 3.0303030303030303,
+      "j": 6.96969696969697,
+      "top1_confident": 78.1094527363184,
+      "top3_confident": 95.52238805970148
+    },
+    {
+      "threshold": 0.47,
+      "alert_rate": 3.3653846153846154,
+      "recall": 10.0,
+      "false_alert": 3.0303030303030303,
+      "j": 6.96969696969697,
+      "top1_confident": 78.1094527363184,
+      "top3_confident": 95.52238805970148
+    },
+    {
+      "threshold": 0.48,
+      "alert_rate": 3.3653846153846154,
+      "recall": 10.0,
+      "false_alert": 3.0303030303030303,
+      "j": 6.96969696969697,
+      "top1_confident": 78.1094527363184,
+      "top3_confident": 95.52238805970148
+    },
+    {
+      "threshold": 0.49,
+      "alert_rate": 3.3653846153846154,
+      "recall": 10.0,
+      "false_alert": 3.0303030303030303,
+      "j": 6.96969696969697,
+      "top1_confident": 78.1094527363184,
+      "top3_confident": 95.52238805970148
+    },
+    {
+      "threshold": 0.5,
+      "alert_rate": 3.8461538461538463,
+      "recall": 10.0,
+      "false_alert": 3.535353535353535,
+      "j": 6.464646464646465,
+      "top1_confident": 78.0,
+      "top3_confident": 95.5
+    },
+    {
+      "threshold": 0.51,
+      "alert_rate": 5.769230769230769,
+      "recall": 20.0,
+      "false_alert": 5.05050505050505,
+      "j": 14.94949494949495,
+      "top1_confident": 78.06122448979592,
+      "top3_confident": 95.91836734693877
+    },
+    {
+      "threshold": 0.52,
+      "alert_rate": 5.769230769230769,
+      "recall": 20.0,
+      "false_alert": 5.05050505050505,
+      "j": 14.94949494949495,
+      "top1_confident": 78.06122448979592,
+      "top3_confident": 95.91836734693877
+    },
+    {
+      "threshold": 0.53,
+      "alert_rate": 6.25,
+      "recall": 20.0,
+      "false_alert": 5.555555555555555,
+      "j": 14.444444444444445,
+      "top1_confident": 78.46153846153847,
+      "top3_confident": 95.8974358974359
+    },
+    {
+      "threshold": 0.54,
+      "alert_rate": 7.211538461538461,
+      "recall": 30.0,
+      "false_alert": 6.0606060606060606,
+      "j": 23.939393939393938,
+      "top1_confident": 79.27461139896373,
+      "top3_confident": 96.37305699481865
+    },
+    {
+      "threshold": 0.55,
+      "alert_rate": 7.6923076923076925,
+      "recall": 30.0,
+      "false_alert": 6.565656565656567,
+      "j": 23.434343434343432,
+      "top1_confident": 79.16666666666666,
+      "top3_confident": 96.35416666666666
+    },
+    {
+      "threshold": 0.56,
+      "alert_rate": 8.173076923076923,
+      "recall": 30.0,
+      "false_alert": 7.07070707070707,
+      "j": 22.92929292929293,
+      "top1_confident": 79.05759162303664,
+      "top3_confident": 96.33507853403141
+    },
+    {
+      "threshold": 0.57,
+      "alert_rate": 9.615384615384617,
+      "recall": 40.0,
+      "false_alert": 8.080808080808081,
+      "j": 31.919191919191917,
+      "top1_confident": 79.25531914893617,
+      "top3_confident": 96.80851063829788
+    },
+    {
+      "threshold": 0.58,
+      "alert_rate": 9.615384615384617,
+      "recall": 40.0,
+      "false_alert": 8.080808080808081,
+      "j": 31.919191919191917,
+      "top1_confident": 79.25531914893617,
+      "top3_confident": 96.80851063829788
+    },
+    {
+      "threshold": 0.59,
+      "alert_rate": 11.538461538461538,
+      "recall": 40.0,
+      "false_alert": 10.1010101010101,
+      "j": 29.8989898989899,
+      "top1_confident": 80.43478260869566,
+      "top3_confident": 96.73913043478261
+    },
+    {
+      "threshold": 0.6,
+      "alert_rate": 12.5,
+      "recall": 50.0,
+      "false_alert": 10.606060606060606,
+      "j": 39.39393939393939,
+      "top1_confident": 81.31868131868131,
+      "top3_confident": 97.25274725274726
+    },
+    {
+      "threshold": 0.61,
+      "alert_rate": 13.461538461538462,
+      "recall": 50.0,
+      "false_alert": 11.616161616161616,
+      "j": 38.38383838383838,
+      "top1_confident": 81.66666666666667,
+      "top3_confident": 97.22222222222221
+    },
+    {
+      "threshold": 0.62,
+      "alert_rate": 14.423076923076922,
+      "recall": 50.0,
+      "false_alert": 12.626262626262626,
+      "j": 37.37373737373737,
+      "top1_confident": 81.46067415730337,
+      "top3_confident": 97.19101123595506
+    },
+    {
+      "threshold": 0.63,
+      "alert_rate": 15.384615384615385,
+      "recall": 50.0,
+      "false_alert": 13.636363636363635,
+      "j": 36.36363636363637,
+      "top1_confident": 81.25,
+      "top3_confident": 97.1590909090909
+    },
+    {
+      "threshold": 0.64,
+      "alert_rate": 16.346153846153847,
+      "recall": 50.0,
+      "false_alert": 14.646464646464647,
+      "j": 35.35353535353535,
+      "top1_confident": 81.60919540229885,
+      "top3_confident": 97.12643678160919
+    },
+    {
+      "threshold": 0.65,
+      "alert_rate": 16.826923076923077,
+      "recall": 50.0,
+      "false_alert": 15.151515151515152,
+      "j": 34.848484848484844,
+      "top1_confident": 81.5028901734104,
+      "top3_confident": 97.10982658959537
+    },
+    {
+      "threshold": 0.66,
+      "alert_rate": 18.269230769230766,
+      "recall": 60.0,
+      "false_alert": 16.161616161616163,
+      "j": 43.838383838383834,
+      "top1_confident": 81.76470588235294,
+      "top3_confident": 97.6470588235294
+    },
+    {
+      "threshold": 0.67,
+      "alert_rate": 19.71153846153846,
+      "recall": 60.0,
+      "false_alert": 17.67676767676768,
+      "j": 42.32323232323232,
+      "top1_confident": 82.63473053892216,
+      "top3_confident": 97.60479041916167
+    },
+    {
+      "threshold": 0.68,
+      "alert_rate": 20.192307692307693,
+      "recall": 60.0,
+      "false_alert": 18.181818181818183,
+      "j": 41.81818181818181,
+      "top1_confident": 82.53012048192771,
+      "top3_confident": 97.59036144578313
+    },
+    {
+      "threshold": 0.69,
+      "alert_rate": 20.673076923076923,
+      "recall": 60.0,
+      "false_alert": 18.68686868686869,
+      "j": 41.31313131313131,
+      "top1_confident": 83.03030303030303,
+      "top3_confident": 97.57575757575758
+    },
+    {
+      "threshold": 0.7,
+      "alert_rate": 21.153846153846153,
+      "recall": 60.0,
+      "false_alert": 19.19191919191919,
+      "j": 40.80808080808081,
+      "top1_confident": 83.53658536585365,
+      "top3_confident": 97.5609756097561
+    },
+    {
+      "threshold": 0.71,
+      "alert_rate": 23.076923076923077,
+      "recall": 60.0,
+      "false_alert": 21.21212121212121,
+      "j": 38.78787878787879,
+      "top1_confident": 84.375,
+      "top3_confident": 97.5
+    },
+    {
+      "threshold": 0.72,
+      "alert_rate": 24.03846153846154,
+      "recall": 70.0,
+      "false_alert": 21.71717171717172,
+      "j": 48.28282828282828,
+      "top1_confident": 84.81012658227847,
+      "top3_confident": 98.10126582278481
+    },
+    {
+      "threshold": 0.73,
+      "alert_rate": 24.03846153846154,
+      "recall": 70.0,
+      "false_alert": 21.71717171717172,
+      "j": 48.28282828282828,
+      "top1_confident": 84.81012658227847,
+      "top3_confident": 98.10126582278481
+    },
+    {
+      "threshold": 0.74,
+      "alert_rate": 24.03846153846154,
+      "recall": 70.0,
+      "false_alert": 21.71717171717172,
+      "j": 48.28282828282828,
+      "top1_confident": 84.81012658227847,
+      "top3_confident": 98.10126582278481
+    },
+    {
+      "threshold": 0.75,
+      "alert_rate": 24.519230769230766,
+      "recall": 70.0,
+      "false_alert": 22.22222222222222,
+      "j": 47.77777777777778,
+      "top1_confident": 84.71337579617835,
+      "top3_confident": 98.08917197452229
+    },
+    {
+      "threshold": 0.76,
+      "alert_rate": 25.0,
+      "recall": 70.0,
+      "false_alert": 22.727272727272727,
+      "j": 47.27272727272727,
+      "top1_confident": 84.61538461538461,
+      "top3_confident": 98.07692307692307
+    },
+    {
+      "threshold": 0.77,
+      "alert_rate": 25.961538461538463,
+      "recall": 70.0,
+      "false_alert": 23.737373737373737,
+      "j": 46.26262626262626,
+      "top1_confident": 85.06493506493507,
+      "top3_confident": 98.05194805194806
+    },
+    {
+      "threshold": 0.78,
+      "alert_rate": 26.923076923076923,
+      "recall": 70.0,
+      "false_alert": 24.747474747474747,
+      "j": 45.25252525252525,
+      "top1_confident": 84.86842105263158,
+      "top3_confident": 98.02631578947368
+    },
+    {
+      "threshold": 0.79,
+      "alert_rate": 26.923076923076923,
+      "recall": 70.0,
+      "false_alert": 24.747474747474747,
+      "j": 45.25252525252525,
+      "top1_confident": 84.86842105263158,
+      "top3_confident": 98.02631578947368
+    },
+    {
+      "threshold": 0.8,
+      "alert_rate": 27.403846153846157,
+      "recall": 70.0,
+      "false_alert": 25.252525252525253,
+      "j": 44.74747474747475,
+      "top1_confident": 84.76821192052981,
+      "top3_confident": 98.01324503311258
+    },
+    {
+      "threshold": 0.81,
+      "alert_rate": 28.846153846153843,
+      "recall": 70.0,
+      "false_alert": 26.767676767676768,
+      "j": 43.23232323232323,
+      "top1_confident": 85.8108108108108,
+      "top3_confident": 97.97297297297297
+    },
+    {
+      "threshold": 0.82,
+      "alert_rate": 28.846153846153843,
+      "recall": 70.0,
+      "false_alert": 26.767676767676768,
+      "j": 43.23232323232323,
+      "top1_confident": 85.8108108108108,
+      "top3_confident": 97.97297297297297
+    },
+    {
+      "threshold": 0.83,
+      "alert_rate": 29.807692307692307,
+      "recall": 70.0,
+      "false_alert": 27.77777777777778,
+      "j": 42.22222222222222,
+      "top1_confident": 86.3013698630137,
+      "top3_confident": 97.94520547945206
+    },
+    {
+      "threshold": 0.84,
+      "alert_rate": 31.25,
+      "recall": 70.0,
+      "false_alert": 29.292929292929294,
+      "j": 40.707070707070706,
+      "top1_confident": 86.01398601398601,
+      "top3_confident": 97.9020979020979
+    },
+    {
+      "threshold": 0.85,
+      "alert_rate": 32.21153846153847,
+      "recall": 70.0,
+      "false_alert": 30.303030303030305,
+      "j": 39.696969696969695,
+      "top1_confident": 87.2340425531915,
+      "top3_confident": 97.87234042553192
+    },
+    {
+      "threshold": 0.86,
+      "alert_rate": 33.17307692307692,
+      "recall": 70.0,
+      "false_alert": 31.313131313131315,
+      "j": 38.686868686868685,
+      "top1_confident": 87.05035971223022,
+      "top3_confident": 97.84172661870504
+    },
+    {
+      "threshold": 0.87,
+      "alert_rate": 33.65384615384615,
+      "recall": 70.0,
+      "false_alert": 31.818181818181817,
+      "j": 38.18181818181819,
+      "top1_confident": 86.95652173913044,
+      "top3_confident": 97.82608695652173
+    },
+    {
+      "threshold": 0.88,
+      "alert_rate": 35.57692307692308,
+      "recall": 70.0,
+      "false_alert": 33.83838383838384,
+      "j": 36.16161616161616,
+      "top1_confident": 87.31343283582089,
+      "top3_confident": 97.76119402985076
+    },
+    {
+      "threshold": 0.89,
+      "alert_rate": 36.53846153846153,
+      "recall": 80.0,
+      "false_alert": 34.34343434343434,
+      "j": 45.65656565656566,
+      "top1_confident": 87.87878787878788,
+      "top3_confident": 98.48484848484848
+    },
+    {
+      "threshold": 0.9,
+      "alert_rate": 39.42307692307692,
+      "recall": 80.0,
+      "false_alert": 37.37373737373738,
+      "j": 42.62626262626262,
+      "top1_confident": 88.88888888888889,
+      "top3_confident": 98.4126984126984
+    },
+    {
+      "threshold": 0.91,
+      "alert_rate": 42.30769230769231,
+      "recall": 80.0,
+      "false_alert": 40.4040404040404,
+      "j": 39.5959595959596,
+      "top1_confident": 90.83333333333333,
+      "top3_confident": 98.33333333333333
+    },
+    {
+      "threshold": 0.92,
+      "alert_rate": 43.269230769230774,
+      "recall": 80.0,
+      "false_alert": 41.41414141414141,
+      "j": 38.58585858585859,
+      "top1_confident": 90.67796610169492,
+      "top3_confident": 98.30508474576271
+    },
+    {
+      "threshold": 0.93,
+      "alert_rate": 44.230769230769226,
+      "recall": 80.0,
+      "false_alert": 42.42424242424242,
+      "j": 37.57575757575758,
+      "top1_confident": 90.51724137931035,
+      "top3_confident": 98.27586206896551
+    },
+    {
+      "threshold": 0.94,
+      "alert_rate": 45.67307692307692,
+      "recall": 80.0,
+      "false_alert": 43.93939393939394,
+      "j": 36.06060606060606,
+      "top1_confident": 91.1504424778761,
+      "top3_confident": 98.23008849557522
+    },
+    {
+      "threshold": 0.95,
+      "alert_rate": 49.03846153846153,
+      "recall": 80.0,
+      "false_alert": 47.474747474747474,
+      "j": 32.525252525252526,
+      "top1_confident": 90.56603773584906,
+      "top3_confident": 98.11320754716981
+    },
+    {
+      "threshold": 0.96,
+      "alert_rate": 49.519230769230774,
+      "recall": 80.0,
+      "false_alert": 47.97979797979798,
+      "j": 32.02020202020202,
+      "top1_confident": 91.42857142857143,
+      "top3_confident": 98.09523809523809
+    },
+    {
+      "threshold": 0.97,
+      "alert_rate": 51.442307692307686,
+      "recall": 80.0,
+      "false_alert": 50.0,
+      "j": 30.0,
+      "top1_confident": 92.07920792079209,
+      "top3_confident": 98.01980198019803
+    },
+    {
+      "threshold": 0.98,
+      "alert_rate": 54.32692307692307,
+      "recall": 80.0,
+      "false_alert": 53.03030303030303,
+      "j": 26.96969696969697,
+      "top1_confident": 92.63157894736842,
+      "top3_confident": 97.89473684210527
+    },
+    {
+      "threshold": 0.99,
+      "alert_rate": 58.17307692307693,
+      "recall": 80.0,
+      "false_alert": 57.07070707070707,
+      "j": 22.929292929292927,
+      "top1_confident": 94.25287356321839,
+      "top3_confident": 97.70114942528735
+    },
+    {
+      "threshold": 1.0,
+      "alert_rate": 97.59615384615384,
+      "recall": 100.0,
+      "false_alert": 97.47474747474747,
+      "j": 2.525252525252526,
+      "top1_confident": 100.0,
+      "top3_confident": 100.0
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "git_commit": "d42d03a"
+  },
+  "ood_test": {
+    "n": 781,
+    "alert_rate": 96.54289372599231,
+    "source": "Grocery Store test.txt, Packages (outside the produce catalogue)"
+  }
+}

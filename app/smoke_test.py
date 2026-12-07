@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import json
 import os
 import shutil
 import sys
@@ -122,12 +123,27 @@ def test_basic(client, catalog_cls, config: str, store: Path, study_dir: Path, s
     check([p["product_id"] for p in reloaded.list_products()] == [p["product_id"] for p in before],
           "nạp lại từ đĩa: danh mục giữ nguyên")
 
+    print("=== Ngưỡng 'không chắc' ===")
+    from app.backend.catalog import DEFAULT_THRESHOLD
+
+    check(reloaded.threshold == DEFAULT_THRESHOLD,
+          "danh mục không có split: không dùng ngưỡng của results/ (chọn cho cấu hình khác)")
+    reloaded.set_threshold(0.33, "smoke test")
+    check(catalog_cls(config, store_dir=store).threshold == 0.33, "ngưỡng ghi vào store được nạp lại khi khởi động")
+    (store / "threshold.json").write_text(json.dumps({"threshold": 0.44, "source": "bản cũ"}), encoding="utf-8")
+    check(catalog_cls(config, store_dir=store).threshold == DEFAULT_THRESHOLD,
+          "store/threshold.json thiếu catalog_key (bản cũ) -> bỏ qua")
+
 
 def test_study(client, study_dir: Path) -> None:
     """Màn hình Thử nghiệm với split thật của TV3."""
     print("=== Màn hình Thử nghiệm (split của TV3) ===")
     h = client.get("/api/health").json()
     check(h["n_products"] > 0, f"danh mục dựng từ split: {h['n_products']} món, {h['n_keys']} ảnh mẫu")
+    results_threshold = ROOT / "results" / "app_threshold.json"
+    if results_threshold.exists():   # máy vừa clone: store trống, ngưỡng lấy từ file đã commit
+        expected = json.loads(results_threshold.read_text(encoding="utf-8"))["threshold"]
+        check(h["threshold"] == expected, f"store mới: dùng ngưỡng {expected} của results/app_threshold.json")
     p1 = client.get("/api/study/trials", params={"participant_id": "P01", "n_per_mode": 3}).json()
     p2 = client.get("/api/study/trials", params={"participant_id": "P02", "n_per_mode": 3}).json()
     check(len(p1["trials"]) == 6 and p1["order"] == ["manual", "top3"] and p2["order"] == ["top3", "manual"],
