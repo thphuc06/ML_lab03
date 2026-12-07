@@ -4,8 +4,74 @@
 % Đề mục 3.3 ý 2: luồng chạy, module/hàm chính, nạp dữ liệu, input/output, vai trò alpha, beta, K, cách ra dự đoán.
 % =============================================================================
 
-% Phân biệt rõ: code gốc (third_party/Tip-Adapter) và pipeline của nhóm (src/tipgrocery).
-% Có thể dùng hình luồng chạy hoặc bảng file -> vai trò.
+\subsection{Code Walkthrough}\label{sec:code}
 
-\subsection{Code Walkthrough}
-\todo{TV2: execution flow of the original code and of our pipeline; main modules and functions; data loading and preprocessing; roles of $\alpha$, $\beta$, $K$; how predictions are produced.}
+% Ý 1: code gốc chạy theo thứ tự nào (cho thấy nhóm hiểu code, không chỉ chạy).
+\textit{Original implementation.}
+The official code~\cite{tipadaptercode} runs a single script, \texttt{main.py}, in five steps.
+(i)~It loads CLIP~\cite{radford2021clip} and builds the text classifier $W \in \mathbb{R}^{N\times C}$ by encoding one
+handcrafted prompt per class (for OxfordPets, ``a photo of a \{\}, a type of pet.'').
+(ii)~It samples $K$ images per class from the training split and builds the cache:
+each image is encoded under random augmentation in 10 passes, the $C$-dimensional features are averaged
+over the passes and L2-normalized to form one key, and the label is one-hot encoded as the value.
+(iii)~It encodes the validation and test images once, without augmentation.
+(iv)~It evaluates zero-shot CLIP and Tip-Adapter, searching $\alpha$ and $\beta$ on the validation set.
+(v)~It fine-tunes the keys for Tip-Adapter-F, implemented as a bias-free linear layer whose weight is initialized
+with $\Ftrain^{\top}$.
+
+% Ý 2: chỗ code khác paper. Đây là phần "hiểu code" đáng điểm nhất, nên nói trong video.
+Reading the code against the paper reveals four details that the equations do not show.
+First, the zero-shot term is multiplied by CLIP's logit scale of 100 before the cache term is added,
+as written in~\eqref{eq:tip-logits}, so the values of $\alpha$ found by the search are relative to this scale.
+Second, the 10-pass feature averaging in step~(ii) is not part of the cache construction described in the paper.
+Third, $\alpha$ and $\beta$ are chosen by a grid search on the validation set, with 20 values of
+$\alpha \in [0.1, 3)$ and 200 values of $\beta \in [0.1, 7)$ for OxfordPets; the paper does not describe this procedure.
+Fourth, the Tip-Adapter-F checkpoint is the epoch with the highest \emph{test} accuracy, and the script reports
+the larger of this accuracy and the test accuracy obtained after re-searching $\alpha$ and $\beta$.
+Section~\ref{sec:reproduction} measures the effect of this choice.
+
+% Ý 3: pipeline của nhóm: vì sao viết lại, chia module thế nào.
+\textit{Our pipeline.}
+We re-implemented the method as a small Python package, \texttt{tipgrocery}, so that the reproduction,
+the experiments on the new dataset and the application share one implementation.
+Table~\ref{tab:modules} lists its modules. Every function takes and returns plain tensors, which lets the
+application call the same code that produced the reported numbers.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Modules of Our Pipeline}
+  \label{tab:modules}
+  \footnotesize
+  \begin{tabular}{@{}lp{0.68\linewidth}@{}}
+    \toprule
+    Module & Role \\
+    \midrule
+    \texttt{data} & Read a split file; sample $K$ images per class with a fixed seed; training-time augmentation \\
+    \texttt{backbone} & Load CLIP; encode images and prompts into L2-normalized features; store features on disk \\
+    \texttt{cache} & Build keys and values; add or remove a class without training \\
+    \texttt{tip\_adapter} & Zero-shot, cache and Tip-Adapter logits; fine-tuning of the keys (Tip-Adapter-F) \\
+    \texttt{search} & Grid search of $\alpha$ and $\beta$ on the validation set \\
+    \texttt{metrics} & Top-$k$ accuracy, macro-F1, timing \\
+    \texttt{utils} & Configuration, seeds, one JSON record per run \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Ý 4: nạp dữ liệu, input/output.
+\textit{Data loading.}
+A split file lists (path, label, class name) triples for the training, validation and test sets,
+in the format of the splits released by CoOp~\cite{zhou2022coop}.
+The $K$ cache images are drawn per class with Python's \texttt{random.sample} after seeding;
+with seed~1 this selects exactly the same images as the original code.
+Cache images are augmented by a random resized crop to $224\times224$ pixels (scale 0.5--1, bicubic interpolation)
+and a random horizontal flip; validation and test images go through CLIP's standard resize and center crop.
+The input of the model is an RGB image and the output is a vector of $N$ class scores.
+
+% Ý 5: vai trò alpha, beta, K và cách ra dự đoán. Nên nói được bằng lời trong video.
+\textit{Hyperparameters and prediction.}
+$K$ fixes the size of the cache, $NK$ keys, and therefore how much few-shot knowledge is available.
+$\beta$ controls the sharpness of the affinity $\exp(-\beta(1 - f\Ftrain^{\top}))$: with a large $\beta$, only the
+most similar cached images contribute to the vote. $\alpha$ weighs the cache against CLIP, and $\alpha = 0$ recovers
+zero-shot CLIP. The predicted class is the arg-max of~\eqref{eq:tip-logits}; the application shows the three
+highest-scoring classes. Since a class occupies only $K$ keys and one column of values, adding a product appends
+$K$ keys and one value column, with no gradient step.
