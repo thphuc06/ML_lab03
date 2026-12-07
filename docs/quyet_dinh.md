@@ -5,6 +5,11 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 
 | Ngày | Quyết định | Lý do | Chốt |
 |---|---|---|---|
+| 2/12 | Đo tốc độ "thêm món": so `add_time_ms` của app với **tổng** thời gian để linear probe nhận được món mới (mã hoá ảnh món mới + train lại, C cố định và có dò C trên val), trên GPU và CPU; trung vị và p95 (`app/benchmark_speed.py`, bảng `app_speed`) | So đúng khoảng thời gian người dùng phải chờ; linear probe là baseline "train lại" nhóm đã chốt. Lưu ý khi viết report: thời gian thêm món của app chủ yếu nằm ở 10 lượt augmentation mỗi ảnh, trên CPU có thể chậm hơn linear probe với C cố định, nên không viết chung chung "thêm món nhanh hơn" mà dựa đúng số đo | TV4 |
+| 2/12 | Cách chọn ngưỡng "không chắc": thử 0.00–1.00 trên **val**, lấy ngưỡng có Youden J lớn nhất, với ca cần cảnh báo là "nhãn đúng không nằm trong top-3"; báo trên test một lần (`app/calibrate_threshold.py`) | App luôn hiện 3 gợi ý, người dùng chỉ phải tìm tay khi món đúng không có trong đó; J cân bằng giữa bắt được gợi ý hỏng và làm phiền vô ích; chọn trên val để không rò rỉ test | TV4 |
+| 2/12 | App dùng Tip-Adapter **không train**, không dùng Tip-Adapter-F | Thêm món chỉ cần nối key vào cache và thêm một hàng vào W, dùng được ngay. Bản F train key cho một danh mục cố định nên mỗi lần thêm món lại phải train lại | TV4 |
+| 2/12 | Món thêm qua app: key dựng bằng `build_cache` (trung bình 10 lượt augmentation như cache gốc), tối đa K ảnh mỗi món; có tên hiển thị và `prompt_name` tiếng Anh (tuỳ chọn) để điền vào prompt | Key món mới và món có sẵn tạo cùng một cách; món có nhiều ảnh hơn hẳn sẽ lấn phiếu trong phần cache; text encoder của CLIP học trên chú thích tiếng Anh | TV4 |
+| 2/12 | App lấy alpha, beta từ lần chạy Tip-Adapter chính của TV3 (tag `main`, cùng backbone, K, seed); ảnh mẫu trên giao diện là ảnh iconic của Grocery Store | App khớp với số trong report, không chọn gì trên test; ảnh iconic là ảnh sản phẩm chuẩn có sẵn trong dataset (MIT, trích Klasson et al.) | TV4 |
 | 7/12 | Grocery: giữ lưới beta `[7.0, 200]` (0,1–7) như code gốc, không mở rộng dù beta chọn được ở Tip-Adapter K=16 sát biên trên | Thử mở rộng beta tới 20 và 50 (script tạm, K=16 và K=4, 3 seed): val tăng tối đa 0,48 điểm (1 ảnh), test đổi không quá 0,2 điểm; mặt accuracy theo (alpha, beta) là dải phẳng. Ghi nhận định tính trong 05c | TV3 |
 | 5/12 | Grocery: lưới dò alpha mở rộng từ `[3.0, 20]` (0,1–2,86) lên `[10.0, 50]` (0,1–9,9); lưới beta giữ `[7.0, 200]`. Chạy lại toàn bộ 60 lượt chính | Với lưới cũ, 18/30 lượt Tip-Adapter và Tip-Adapter-F chọn đúng alpha lớn nhất của lưới, nên alpha tối ưu có thể nằm ngoài lưới. Vẫn chỉ dò trên val | TV3 |
 | 5/12 | Prompt mặc định cho Grocery: `a photo of a {}, a type of fruit or vegetable.` (key `grocery`); tên lớp theo `configs/grocery_classnames.yaml` (34 nhãn thô) | TV1 đã duyệt miệng; `a photo of a {}.` (key `grocery_plain`) chỉ dùng trong ablation prompt | TV1, TV3 |
@@ -31,6 +36,6 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 | Việc | Ai | Hạn |
 |---|---|---|
 | Mẫu câu prompt mặc định cho Grocery | TV3, TV1 | 1/12 |
-| Ngưỡng "không chắc" của app | TV4 | 4/12 |
+| Giá trị ngưỡng "không chắc" (cách chọn đã chốt 2/12): chạy `python app/calibrate_threshold.py --ood` khi có split và alpha, beta của TV3; app tạm dùng 0.5 | TV4 | 4/12 |
 | Số ảnh mỗi người và cách chọn ảnh trong user test | TV5 | 3/12 |
 | Group ID, tiêu đề report | TV5 | 6/12 |
