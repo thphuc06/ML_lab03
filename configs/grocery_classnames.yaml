@@ -1,14 +1,35 @@
-# Ánh xạ tên thư mục lớp của Grocery Store -> tên đọc được để điền vào prompt. Chủ: TV1, giao TV3 trước 30/11.
-#
-# Vì sao cần: CLIP zero-shot đọc tên lớp trong câu "a photo of a {}". Tên thư mục gốc kiểu
-# "Golden-Delicious" hay "Red-Grapefruit" đọc không tự nhiên và thiếu loại quả, nên điền
-# tên đầy đủ (ví dụ "golden delicious apple"). Ghi lý do đổi tên vào docs/quyet_dinh.md nếu đặc biệt.
-#
-# Chỉ gồm lớp Fruit và Vegetables (bỏ Packages: hàng đóng gói đã có mã vạch).
-# Khoá = tên thư mục lớp mịn (fine-grained) trong dataset, giá trị = tên dùng cho prompt.
-
-# Ví dụ (TV1 kiểm lại với danh sách lớp thật trong classes.csv của dataset):
-# Golden-Delicious: golden delicious apple
-# Granny-Smith: granny smith apple
-# Red-Grapefruit: red grapefruit
-# Cucumber: cucumber
+# Ten lop tieng Anh da duyet, dung nhan tho cua grocery_produce.json.
+Apple: apple
+Avocado: avocado
+Banana: banana
+Kiwi: kiwifruit
+Lemon: lemon
+Lime: lime
+Mango: mango
+Melon: melon
+Nectarine: nectarine
+Orange: orange
+Papaya: papaya
+Passion-Fruit: passion fruit
+Peach: peach
+Pear: pear
+Pineapple: pineapple
+Plum: plum
+Pomegranate: pomegranate
+Red-Grapefruit: red grapefruit
+Satsumas: satsuma mandarin
+Asparagus: asparagus
+Aubergine: eggplant
+Cabbage: cabbage
+Carrots: carrot
+Cucumber: cucumber
+Garlic: garlic
+Ginger: ginger
+Leek: leek
+Mushroom: mushroom
+Onion: onion
+Pepper: bell pepper
+Potato: potato
+Red-Beet: beetroot
+Tomato: tomato
+Zucchini: zucchini
