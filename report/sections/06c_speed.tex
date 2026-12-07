@@ -2,14 +2,98 @@
 % VI.D Speed Measurements
 % Chủ: TV4. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
 % Option 1 ý 5: bằng chứng đo được.
+% Bảng: report/tables/app_speed.tex (scripts/make_tables.py từ results/app_speed.json).
+% Số trong chữ: \appnum{...} (app/make_app_numbers.py, nạp ở 06b). Không gõ số tay.
 % =============================================================================
 
-\subsection{Speed Measurements}
-\todo{TV4: prediction latency (CPU/GPU), time to add a product vs. retraining a linear probe; hardware.}
+\IfFileExists{tables/app_numbers.tex}{\input{tables/app_numbers.tex}}{%
+  \providecommand{\appnum}[1]{\textbf{\textcolor{red}{??}}}}
+
+\subsection{Speed Measurements}\label{sec:app-speed}
+
+We measure the two operations whose latency the operator experiences directly:
+recognizing a photo and adding a product. All timings were collected on one
+workstation with an \appnum{gpu} GPU and an \appnum{cpu} central processing
+unit (CPU). The software stack was Python~\appnum{python},
+PyTorch~\appnum{torch}, and CUDA~\appnum{cuda}. This workstation is not the one
+described in Section~\ref{sec:metrics}, so absolute times are not directly
+comparable between the two sections. The catalog is the one described in
+Section~\ref{sec:app-design}, with \appnum{nProducts} products and
+\appnum{nKeys} keys. We synchronize GPU work before each clock reading, discard
+warm-up runs, and report the median and the 95th percentile in Table~\ref{tab:app-speed}.
+
+\textit{Protocol.}
+We time prediction on \appnum{nPredImages} test photos, one photo at a time, as
+the application processes them. The timed interval covers preprocessing, CLIP
+encoding, the cache term, and the softmax, but not upload or image decoding.
+Zero-shot CLIP and Tip-Adapter are interleaved photo by photo, so both run under
+the same machine conditions. We also time the scoring step alone on precomputed
+features to isolate the cost of the cache. For product addition, we add a
+product with 4, 8, and 16 photos, repeat each setting \appnum{repeatsAdd} times
+after one warm-up run, and remove the product after each repetition. We also
+time a variant that encodes one augmented view per photo instead of ten.
+
+As a conventional classifier, we use the linear probe from
+Section~\ref{sec:results}, which is logistic regression on CLIP features. To
+recognize a new product with \appnum{lpNewImages} photos, the probe must encode
+these photos once and then be refit on all \appnum{lpTrainN} few-shot features of
+the \appnum{lpClasses} classes. We report the sum of the two steps, either with
+the regularization coefficient fixed at its validation-selected value
+$C=\appnum{lpC}$ or with $C$ selected again on the validation split. The refit
+runs on the CPU in both columns of Table~\ref{tab:app-speed}, so the GPU and
+CPU columns differ only in the time to encode the photos.
 
 \begin{table}[htbp]
   \centering
-  \caption{Latency and product-addition time. \todo{TV4}}
+  \caption{Prediction latency and time to add a product (milliseconds, median with 95th percentile in parentheses).}
   \label{tab:app-speed}
+  \footnotesize
   \inputtable{app_speed}
 \end{table}
+
+\textit{Prediction.}
+The cache adds no measurable latency. On the GPU, the median time per photo is
+\appnum{predTipGpu}~ms for Tip-Adapter and \appnum{predZeroShotGpu}~ms for
+zero-shot CLIP. On the CPU, the two medians are \appnum{predTipCpu}~ms and
+\appnum{predZeroShotCpu}~ms. Their difference is small relative to the spread
+of individual measurements. Scoring an encoded photo against all \appnum{nKeys} keys
+takes an extra \appnum{cacheStepGpu}~ms on the GPU and \appnum{cacheStepCpu}~ms
+on the CPU. The image encoder therefore accounts for nearly all of the latency.
+The GPU is slower than the CPU for this small step, probably because of kernel
+launch overhead with a single photo. On this CPU, without a GPU, 95\% of
+predictions finish within \appnum{predTipCpuP95}~ms.
+
+\textit{Adding a product.}
+Adding a product with 16 photos takes \appnum{addSixteenGpu}~ms on the GPU and
+\appnum{addSixteenCpu}~ms on the CPU. The time grows roughly linearly with the
+number of photos. With the current catalog, adding a product to the cache is
+slower than refitting the linear probe with a fixed $C$, which takes
+\appnum{lpFixedGpu}~ms on the GPU and \appnum{lpFixedCpu}~ms on the CPU. Adding
+to the cache is therefore \appnum{addVsLpFixedGpu} times slower on the GPU and
+\appnum{addVsLpFixedCpu} times slower on the CPU. Most of the cost comes from
+the ten augmented views per photo. With one view, adding the same product takes
+\appnum{addOneViewSixteenGpu}~ms on the GPU and \appnum{addOneViewSixteenCpu}~ms
+on the CPU. This is about \appnum{oneViewSpeedupGpu} times faster than ten views
+on the GPU and \appnum{oneViewSpeedupCpu} times faster on the CPU, and it is
+faster than refitting the linear probe on both devices. In the
+cache-augmentation ablation of Section~\ref{sec:results}, Tip-Adapter caches
+built with one or ten views had similar top-1 and top-3 accuracy, but the
+single-view cache had a lower macro-F1. The prototype keeps ten views to match
+the original method and our experiments. A single view is a faster alternative
+that would require re-validating the uncertainty threshold.
+
+\textit{Discussion.}
+With \appnum{nProducts} products, the cache is not faster than refitting the
+linear probe. Its main benefit is that it removes the training step. A product
+is recognizable as soon as its photos are encoded, no optimization or
+hyperparameter search is run, and the keys and text embeddings of existing
+products stay unchanged. The linear probe, in contrast, is refit on the
+features of every product, so these features must be stored. Its cost is also
+expected to grow with the size of the catalog. Selecting $C$ again raises the
+probe's time to \appnum{lpSearchGpu}~ms on the GPU and \appnum{lpSearchCpu}~ms
+on the CPU. We measured a single catalog size, so how the two costs scale with
+larger catalogs remains to be tested. The measurements also come from
+\appnum{repeatsAdd} repetitions per setting on one machine. The CPU 95th
+percentiles for eight and sixteen photos (\appnum{addEightCpuP95}~ms and
+\appnum{addSixteenCpuP95}~ms) reflect isolated slow repetitions, so they should
+be interpreted with caution.

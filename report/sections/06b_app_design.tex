@@ -2,9 +2,131 @@
 % VI.C Application Design
 % Chủ: TV4. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
 % Option 1 ý 3 và 4: app nhận input thật, chạy model, hiện output; tách phần tái sử dụng và phần mới.
+% Số trong phần chữ: \appnum{...} (app/make_app_numbers.py) và \gn{...} (TV3, scripts/make_grocery_results.py).
+% Không gõ số tay: chạy lại các script là chữ cập nhật theo kết quả mới.
 % =============================================================================
 
-\subsection{Application Design}
-\todo{TV4: architecture (React frontend, FastAPI backend, shared pipeline); checkout flow with top-3 suggestions; adding a new product without retraining; study mode; which parts are reused and which are new.}
+\IfFileExists{tables/app_numbers.tex}{\input{tables/app_numbers.tex}}{%
+  \providecommand{\appnum}[1]{\textbf{\textcolor{red}{??}}}}
+\IfFileExists{tables/grocery_numbers.tex}{\input{tables/grocery_numbers.tex}}{%
+  \providecommand{\gn}[1]{\textbf{\textcolor{red}{??}}}}
 
-\resultfig{app/architecture}{Application architecture. \todo{TV4}}{fig:app-arch}
+\subsection{Application Design}\label{sec:app-design}
+
+\textit{Architecture.}
+The prototype is a web application with three layers (Fig.~\ref{fig:app-arch}).
+A browser client, written in React, captures a photo with the device camera or
+accepts an uploaded image, and displays the suggestions. A web service built with
+FastAPI validates each request and passes it to a catalog manager, which holds
+the frozen CLIP RN50 encoders~\cite{radford2021clip}, the Tip-Adapter cache, and
+the text classifier $W$ of the products currently on sale. The catalog manager
+calls the same Tip-Adapter implementation that produced the results in
+Section~\ref{sec:results}, so the deployed predictions follow
+\eqref{eq:tip-logits} exactly. Every change to the catalog is written to disk, so
+added and removed products persist when the service restarts.
+
+\widefig{app/architecture}{Architecture of the prototype. Green components were implemented by us; gray components are reused: the pretrained CLIP encoders, the Tip-Adapter formulation, and the Grocery Store data. Dashed arrows denote steps that run offline.}{fig:app-arch}
+
+\textit{Initial catalog.}
+The catalog starts with the \appnum{nProducts} produce classes of the Grocery
+Store subset (Table~\ref{tab:grocery-stats}). For each class, the cache holds
+$K=16$ training images sampled with seed~1. These are the same images used by
+the seed-1 runs summarized in Table~\ref{tab:grocery-main}. Validation and test images never
+enter the cache. As in the original method, each key is the
+$\ell_2$-normalized mean of the CLIP features of ten randomly augmented views of
+the image. The text classifier uses the prompt template of our experiments, and
+$\alpha$ and $\beta$ are the values selected on the validation split for this
+run. With this configuration, the application reaches \appnum{appTestTopOne}\%
+top-1 and \appnum{appTestTopThree}\% top-3 accuracy on the \appnum{thrTestN} test
+images. These values come from a single seed, so they differ from the three-seed
+means in Table~\ref{tab:grocery-main}.
+
+\textit{Checkout flow.}
+For each photo, the service applies the orientation stored in the image metadata,
+encodes the image, and computes the logits in \eqref{eq:tip-logits}. A softmax
+over these logits gives a confidence score for each product. The interface shows
+the three highest-scoring products with their scores and a reference image of each,
+so that the operator can compare each suggestion with the item on the scale.
+The operator confirms one suggestion or searches the full catalog by name, and
+the selected product code is issued as a simulated price label. If the highest
+score is below a threshold $\tau$, the interface marks the result as uncertain
+and opens the catalog search automatically.
+
+\textit{Adding a product without retraining.}
+A store employee enters a display name, an optional English name for the prompt,
+and between one and $K$ photos of the new product. The English name is offered
+because the CLIP text encoder was trained on English captions, so a Vietnamese
+display name can be paired with an English prompt name such as
+\emph{water spinach}. Each photo is encoded into a key in the same way as the
+initial cache. The keys are appended to $\Ftrain$, a new one-hot column is added
+to $\Ltrain$, and the text embedding of the prompt name is appended to $W$.
+No parameter is optimized and CLIP stays frozen, so the new product can be
+recognized from the next prediction onward. Removing a product deletes its keys,
+its column of $\Ltrain$, and its row of $W$. We limit each product to $K$ photos
+because the cache term in \eqref{eq:tip-logits} sums the affinities of all keys of
+a class. A product with many more keys than the others would therefore receive
+a systematically larger cache score.
+
+\textit{Choice of the training-free model.}
+We deploy the training-free Tip-Adapter even though Tip-Adapter-F and the linear
+probe are more accurate at $K=16$. In Table~\ref{tab:grocery-main}, their mean
+top-1 accuracies are \gn{tipf-k16-top1}\% and \gn{lp-k16-top1}\%, compared with
+\gn{tip-k16-top1}\% for Tip-Adapter. The corresponding top-3 accuracies are
+\gn{tipf-k16-top3}\%, \gn{lp-k16-top3}\%, and \gn{tip-k16-top3}\%.
+Tip-Adapter-F fine-tunes the keys for a fixed label set, and the linear probe
+learns one weight vector per class. Both must therefore be retrained whenever
+the catalog changes, whereas Tip-Adapter only appends or removes cache entries.
+A newly added product also tends to have few photos. With one image per class,
+Tip-Adapter reaches \gn{tip-k1-top1}\% top-1 accuracy, compared with
+\gn{lp-k1-top1}\% for the linear probe. Section~\ref{sec:app-speed} measures
+the time cost of updating each model. Products added through the interface have
+no labeled test images, so this report does not evaluate their recognition
+accuracy.
+
+\textit{Uncertainty flag.}
+Tip-Adapter is a closed-set classifier: it ranks the catalog products even for
+an item that is not in the catalog. The operator needs to search manually only
+when the correct product is not among the three suggestions, so the flag is
+intended to detect these top-3 misses. A photo is flagged when its highest
+softmax score is below $\tau$. We select $\tau$ on the validation split from
+$\{0, 0.01, \dots, 1\}$ by maximizing Youden's index~\cite{youden1950index}
+$J(\tau) = \mathrm{TPR}(\tau) - \mathrm{FPR}(\tau)$. The true positive rate (TPR)
+is the fraction of top-3 misses that are flagged. The false positive rate (FPR)
+is the fraction of the remaining photos that are flagged. Ties are broken toward
+the smallest $\tau$. The selected value is $\tau = \appnum{thr}$; the thresholds
+\appnum{thrTies} share the maximum. The validation split contains only
+\appnum{thrValEvents} top-3 misses among its \appnum{thrValN} images, so the
+estimate of $\tau$ relies on few positive cases.
+
+We applied the selected threshold once to the test split. It flags
+\appnum{thrTestAlert}\% of the photos and catches \appnum{thrTestCaught} of the
+\appnum{thrTestEvents} top-3 misses (\appnum{thrTestRecall}\%). It also flags
+\appnum{thrTestFalse}\% of the photos whose correct product appears among the
+suggestions. Top-3 accuracy is \appnum{thrTestTopThreeConfident}\% on the
+unflagged photos, compared with \appnum{appTestTopThree}\% on all photos. The
+TPR falls from \appnum{thrValRecall}\% on validation to
+\appnum{thrTestRecall}\% on test. The small number of validation cases may
+explain part of this drop. To test items outside the catalog, we also scored
+the \appnum{oodN} packaged-product images in the test list of the Grocery Store
+dataset~\cite{klasson2019grocery}. Packaged products are not part of the produce
+catalog, and the flag marks \appnum{oodAlert}\% of these images. Packaged goods
+look very different from produce, so they are easier to detect as out-of-catalog
+items. We did not evaluate unlisted produce that resembles catalog items, which
+is likely to be harder to detect.
+
+\textit{Study mode.}
+A fourth screen supports the user study in Section~\ref{sec:user-study}. It
+presents test photos that are not in the cache under either manual catalog search
+or top-three suggestions. For each trial, it logs the elapsed time from photo
+display to selection and whether the selected product is correct. Both
+conditions use the same interface and catalog view, and the application times
+them in the same way.
+
+\textit{Reused and new components.}
+We reuse the pretrained CLIP encoders~\cite{radford2021clip}, the Tip-Adapter
+formulation~\cite{zhang2022tipadapter}, and the Grocery Store images, including
+the iconic product images shown as references~\cite{klasson2019grocery}. Our
+contributions to the application are the single-photo inference service, product
+addition and removal without retraining, the uncertainty flag calibrated on the
+validation split, the persistent catalog, the study mode with automatic timing,
+and the speed evaluation in Section~\ref{sec:app-speed}.
