@@ -1,0 +1,44 @@
+{
+  "run_id": "20261206-190657_TV3_grocery_tip_adapter_RN50_k16_s2",
+  "owner": "TV3",
+  "tag": "ablation_augment",
+  "dataset": "grocery",
+  "method": "tip_adapter",
+  "backbone": "RN50",
+  "shots": 16,
+  "seed": 2,
+  "hparams": {
+    "prompt_key": "grocery",
+    "prompt_templates": [
+      "a photo of a {}, a type of fruit or vegetable."
+    ],
+    "augment_epoch": 10,
+    "cache_batch_size": 256,
+    "alpha": 2.872,
+    "beta": 5.6545000000000005,
+    "study": "augment",
+    "variant": "augment_10"
+  },
+  "metrics": {
+    "val_top1": 79.32692766189575,
+    "val_top3": 95.67307829856873,
+    "val_macro_f1": 77.44439427101966,
+    "test_top1": 70.71596384048462,
+    "test_top3": 91.37324094772339,
+    "test_macro_f1": 69.42452641946186
+  },
+  "timing": {
+    "cache_build_s": 29.691716199999973,
+    "search_s": 1.6664402999999766,
+    "test_inference_s": 0.0010634999998728745
+  },
+  "env": {
+    "python": "3.13.1",
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "git_commit": "cb3fc9e"
+  },
+  "notes": ""
+}
