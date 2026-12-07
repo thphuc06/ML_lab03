@@ -36,6 +36,10 @@ Lưu ở app/backend/store/ (không commit, đã có trong .gitignore):
     store/threshold.json         ngưỡng "không chắc" (do script chọn trên VAL ghi ra, xem set_threshold)
     store/examples/<product_id>/ ảnh mẫu để hiện trên giao diện (+ ảnh chụp của món người dùng thêm)
 
+Ngưỡng "không chắc" đọc theo thứ tự: store/threshold.json, rồi results/app_threshold.json (file commit trong
+repo, nên máy vừa clone cũng dùng đúng ngưỡng đã chọn trên val), cuối cùng DEFAULT_THRESHOLD. Một ngưỡng
+chỉ được dùng khi `catalog_key` ghi kèm nó khớp danh mục hiện tại (xem threshold_key).
+
 Dòng lệnh (chạy ở thư mục gốc repo, đã kích hoạt .venv):
     python -m app.backend.catalog              # nạp hoặc dựng danh mục, in thông tin
     python -m app.backend.catalog --rebuild    # dựng lại từ split + các món người dùng đã thêm
@@ -70,6 +74,8 @@ from tipgrocery.utils import ROOT, get_device, load_config, set_seed
 
 STORE_DIR = Path(__file__).resolve().parent / "store"
 DEFAULT_CONFIG = "configs/grocery.yaml"
+# Ngưỡng chọn trên val do app/calibrate_threshold.py ghi ra (commit), dùng khi store chưa có threshold.json.
+RESULTS_THRESHOLD = ROOT / "results" / "app_threshold.json"
 
 # Đổi khi định dạng store thay đổi, để store cũ tự được dựng lại thay vì nạp sai.
 STORE_VERSION = 1
@@ -355,9 +361,17 @@ class Catalog:
         with self._lock:
             self.threshold, self.threshold_source = float(value), source
             self.store_dir.mkdir(parents=True, exist_ok=True)
+            payload = {"threshold": self.threshold, "source": source, "catalog_key": self.threshold_key()}
             (self.store_dir / "threshold.json").write_text(
-                json.dumps({"threshold": self.threshold, "source": source}, indent=2, ensure_ascii=False),
-                encoding="utf-8")
+                json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    def threshold_key(self) -> dict:
+        """Những gì quyết định ngưỡng chọn trên val: cấu hình dựng danh mục (như chữ ký của store) và alpha, beta.
+
+        Ghi kèm ngưỡng (store/threshold.json, results/app_threshold.json). Khi nạp, ngưỡng chỉ được dùng nếu
+        khoá khớp: đổi split, tên lớp, prompt, backbone, K, seed hay alpha/beta thì phải chọn lại ngưỡng.
+        """
+        return {"signature": self._signature(), "alpha": self.alpha, "beta": self.beta}
 
     # ------------------------------------------------------------------ nạp / dựng / lưu store
 
@@ -530,13 +544,26 @@ class Catalog:
             return {}, []
 
     def _load_threshold(self) -> tuple[float, str]:
-        path = self.store_dir / "threshold.json"
-        if path.exists():
+        """Ngưỡng "không chắc": store/threshold.json, không dùng được thì results/app_threshold.json, không thì
+        mặc định. File nào hỏng hoặc chọn cho danh mục khác (catalog_key không khớp) thì bỏ qua và báo."""
+        key = self.threshold_key()
+        for path, label in ((self.store_dir / "threshold.json", "store/threshold.json"),
+                            (RESULTS_THRESHOLD, "results/app_threshold.json")):
+            if not path.exists():
+                continue
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
-                return float(data["threshold"]), data.get("source", "")
+                value = float(data["threshold"])
+                if not 0.0 <= value <= 1.0:
+                    raise ValueError
             except (json.JSONDecodeError, KeyError, TypeError, ValueError):
-                print("[catalog] store/threshold.json hỏng: dùng ngưỡng mặc định.", file=sys.stderr)
+                print(f"[catalog] {label} hỏng: bỏ qua.", file=sys.stderr)
+                continue
+            if data.get("catalog_key") != key:
+                print(f"[catalog] {label} không khớp danh mục hiện tại (chọn cho cấu hình khác, hoặc bản cũ "
+                      "chưa có catalog_key): bỏ qua. Chạy lại app/calibrate_threshold.py nếu cần.", file=sys.stderr)
+                continue
+            return value, data.get("source") or label
         return DEFAULT_THRESHOLD, "default (chưa chọn trên val)"
 
     # ------------------------------------------------------------------ tiện ích nội bộ

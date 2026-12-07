@@ -8,8 +8,10 @@ Ra report/figures/app/architecture.pdf (vector, nhúng font). Hình rộng hai c
 
 Hình tách rõ phần nhóm tự làm (xanh lá) và phần tái sử dụng (xám): CLIP của OpenAI, công thức
 Tip-Adapter của Zhang et al., dữ liệu Grocery Store của Klasson et al. (đề mục 3.4 ý 4, docs/dong_gop.md).
-Nội dung hình khớp code: app/frontend, app/backend/main.py, catalog.py, study.py, src/tipgrocery,
-app/calibrate_threshold.py, app/benchmark_speed.py.
+Nội dung hình khớp code (theo thứ tự khung): app/frontend, app/backend/main.py + schemas.py, catalog.py +
+study.py, src/tipgrocery; hàng dưới: split Grocery, user_study/responses, backend/store,
+app/calibrate_threshold.py + app/benchmark_speed.py. Trong hình chỉ ghi nhãn khái niệm, không ghi tên file
+(hình dùng trong report).
 """
 
 from __future__ import annotations
@@ -77,30 +79,31 @@ def draw() -> plt.Figure:
     top_y, top_h = 1.18, 1.55          # hàng trên: luồng xử lý một yêu cầu
     bot_y, bot_h = 0.05, 0.8           # hàng dưới: dữ liệu, log, store, script chạy riêng
 
-    # 1. Frontend React với bốn màn hình
+    # Nhãn trong hình là nhãn khái niệm (không ghi tên file, đường dẫn hay tên hàm): hình dùng trong report.
+    # 1. Giao diện web với bốn màn hình
     x, w = cols["front"]
-    box(ax, x, top_y, w, top_h, "Web frontend", ["React + Vite"])
-    for i, name in enumerate(["Checkout", "Add product", "Catalogue", "Study mode"]):
+    box(ax, x, top_y, w, top_h, "Web client", ["React, in the browser"])
+    for i, name in enumerate(["Checkout", "Add product", "Catalog", "Study mode"]):
         chip(ax, x + 0.1, top_y + 0.86 - i * 0.26, w - 0.2, 0.21, name)
 
-    # 2. Backend FastAPI
+    # 2. Dịch vụ web (FastAPI)
     x, w = cols["back"]
-    box(ax, x, top_y, w, top_h, "FastAPI backend",
-        ["main.py, schemas.py", "", "POST /api/predict", "GET, POST, DELETE", "    /api/products",
-         "GET /api/study/trials", "POST /api/study/log"])
+    box(ax, x, top_y, w, top_h, "Web service",
+        ["FastAPI, REST/JSON", "", "input validation", "predict one photo", "list, add, delete",
+         "  products", "study plan, trial log"])
 
-    # 3. Catalog: suy luận và quản lý danh mục (phần nhóm tự làm)
+    # 3. Quản lý danh mục: suy luận và cập nhật danh mục (phần nhóm tự làm)
     x, w = cols["cat"]
-    box(ax, x, top_y, w, top_h, "Catalog",
-        ["catalog.py, study.py", "", "predict: top-3 with scores,", f"  flag {QUOTE_L}uncertain{QUOTE_R}",
-         "add product: encode k images,", "  append keys + text vector", "  (no training)",
-         "delete product, trial plan"])
+    box(ax, x, top_y, w, top_h, "Catalog manager",
+        ["single-photo inference:", "  top-3 with confidence,", f"  {QUOTE_L}uncertain{QUOTE_R} flag (threshold)",
+         "add product from k photos:", "  append keys and text vector", "  (no training)",
+         "delete product, study plan"])
 
-    # 4. Pipeline dùng chung (nhóm viết lại); bên trong có phần tái sử dụng
+    # 4. Phần lõi Tip-Adapter (nhóm cài đặt lại); bên trong có phần tái sử dụng
     x, w = cols["pipe"]
-    box(ax, x, top_y, w, top_h, "tipgrocery", ["shared pipeline"])
+    box(ax, x, top_y, w, top_h, "Tip-Adapter core", ["as in experiments"])
     chip(ax, x + 0.08, top_y + 0.76, w - 0.16, 0.3, "CLIP RN50\nencoders (frozen)", REUSED, size=FONT - 0.5)
-    chip(ax, x + 0.08, top_y + 0.41, w - 0.16, 0.3, "build_cache,\nadd_class", OWN, size=FONT - 0.5)
+    chip(ax, x + 0.08, top_y + 0.41, w - 0.16, 0.3, "cache construction,\nclass addition", OWN, size=FONT - 0.5)
     chip(ax, x + 0.08, top_y + 0.06, w - 0.16, 0.3, "Tip-Adapter\nlogits", REUSED, size=FONT - 0.5)
 
     mid = top_y + top_h / 2
@@ -110,14 +113,14 @@ def draw() -> plt.Figure:
 
     # Hàng dưới: dữ liệu và kết quả
     box(ax, cols["front"][0], bot_y, cols["front"][1], bot_h, "Grocery Store",
-        ["split by TV3", "train: K shots / class", "val: threshold", "test: study images"], REUSED)
+        ["train: K photos / class", "val: threshold selection", "test: study photos"], REUSED)
     box(ax, cols["back"][0], bot_y, cols["back"][1], bot_h, "Study logs",
-        ["user_study/responses/", "  <participant>.csv"])
-    box(ax, cols["cat"][0], bot_y, cols["cat"][1], bot_h, "Catalogue store",
+        ["anonymous trial records:", "  time, choice, correct"])
+    box(ax, cols["cat"][0], bot_y, cols["cat"][1], bot_h, "Catalog store",
         [r"keys $F_{\mathrm{train}}$, values $L_{\mathrm{train}}$", r"text vectors $W$",
-         "products, example images"])
-    box(ax, cols["pipe"][0], bot_y, cols["pipe"][1], bot_h, "Offline scripts",
-        ["calibrate_threshold", "  (val only)", "benchmark_speed"])
+         "product names, example photos"])
+    box(ax, cols["pipe"][0], bot_y, cols["pipe"][1], bot_h, "Offline evaluation",
+        ["threshold selection", "  (validation only)", "speed benchmark"])
 
     bot_top = bot_y + bot_h
     arrow(ax, (0.72, bot_top), (cols["cat"][0] + 0.2, top_y), dashed=True)                   # train -> dựng cache
@@ -127,8 +130,8 @@ def draw() -> plt.Figure:
 
     # Chú giải (hàng trên cùng, trên các khung)
     legend_y = HEIGHT - 0.2
-    for x, style, label in [(0.07, OWN, "Group's own code"),
-                            (1.45, REUSED, "Reused: CLIP (OpenAI), Tip-Adapter method, Grocery Store")]:
+    for x, style, label in [(0.07, OWN, "Implemented by us"),
+                            (1.45, REUSED, "Reused: CLIP (OpenAI), Tip-Adapter method, Grocery Store data")]:
         ax.add_patch(FancyBboxPatch((x, legend_y - 0.06), 0.16, 0.12, boxstyle="round,pad=0,rounding_size=0.02",
                                     facecolor=style["face"], edgecolor=style["edge"], linewidth=0.7))
         ax.text(x + 0.22, legend_y, label, ha="left", va="center", fontsize=FONT - 0.5, color=TEXT)

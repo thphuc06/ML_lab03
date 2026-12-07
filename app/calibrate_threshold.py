@@ -20,8 +20,10 @@ trên TEST một lần để báo số cuối.
 
 Đầu ra
 ------
-    results/app_threshold.json   ngưỡng, cách chọn, số trên val/test, đường cong trên val (cho report VI)
+    results/app_threshold.json   ngưỡng, cách chọn, số trên val/test, đường cong trên val (cho report VI). Commit:
+                                 backend dùng file này khi store chưa có threshold.json (máy vừa clone)
     store/threshold.json         ngưỡng để backend dùng (Catalog.set_threshold)
+Cả hai ghi kèm `catalog_key` (cấu hình danh mục + alpha, beta); backend chỉ dùng ngưỡng khi khoá khớp.
 
 Chỉ dùng các món Grocery trong danh mục (món người dùng tự thêm không có ảnh val/test). Ảnh val trùng
 ảnh cache (nếu split có) bị loại và in cảnh báo, để không rò rỉ dữ liệu.
@@ -122,6 +124,8 @@ def run(catalog: Catalog, event: str = "top3", ood: bool = False, out_path: Path
         "event": f"true label not in top-{3 if event == 'top3' else 1}",
         "score": "softmax probability of the top-1 suggestion",
         "catalog": {k: catalog.info()[k] for k in ("backbone", "shots", "seed", "alpha", "beta", "hparams_source")},
+        # Backend chỉ dùng lại ngưỡng này khi khoá khớp danh mục của nó (Catalog._load_threshold).
+        "catalog_key": catalog.threshold_key(),
         "n_val": len(val), "n_test": len(test), "n_val_leaked_removed": len(leaked),
         "val": best,
         "test": rates(*te, t),
