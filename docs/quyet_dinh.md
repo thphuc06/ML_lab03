@@ -5,6 +5,9 @@ trên. Muốn đổi quyết định cũ thì thêm dòng mới, không xoá dò
 
 | Ngày | Quyết định | Lý do | Chốt |
 |---|---|---|---|
+| 7/12 | Grocery: giữ lưới beta `[7.0, 200]` (0,1–7) như code gốc, không mở rộng dù beta chọn được ở Tip-Adapter K=16 sát biên trên | Thử mở rộng beta tới 20 và 50 (script tạm, K=16 và K=4, 3 seed): val tăng tối đa 0,48 điểm (1 ảnh), test đổi không quá 0,2 điểm; mặt accuracy theo (alpha, beta) là dải phẳng. Ghi nhận định tính trong 05c | TV3 |
+| 5/12 | Grocery: lưới dò alpha mở rộng từ `[3.0, 20]` (0,1–2,86) lên `[10.0, 50]` (0,1–9,9); lưới beta giữ `[7.0, 200]`. Chạy lại toàn bộ 60 lượt chính | Với lưới cũ, 18/30 lượt Tip-Adapter và Tip-Adapter-F chọn đúng alpha lớn nhất của lưới, nên alpha tối ưu có thể nằm ngoài lưới. Vẫn chỉ dò trên val | TV3 |
+| 5/12 | Prompt mặc định cho Grocery: `a photo of a {}, a type of fruit or vegetable.` (key `grocery`); tên lớp theo `configs/grocery_classnames.yaml` (34 nhãn thô) | TV1 đã duyệt miệng; `a photo of a {}.` (key `grocery_plain`) chỉ dùng trong ablation prompt | TV1, TV3 |
 | 2/12 | Nguồn CLIP: package `clip` của OpenAI cài bằng pip, ghim commit d05afc4 | Cài được trên Python 3.13 + numpy 2.3; cùng mã với bản trong code gốc; không phụ thuộc thư mục `third_party/` khi chạy app | TV2 |
 | 2/12 | Vector CLIP đổi sang float32 ngay sau encoder (code gốc giữ float16) | Ổn định số học, chạy được trên CPU cho app; tái lập trên OxfordPets vẫn khớp (chênh ≤ 0,2 điểm) | TV2 |
 | 2/12 | DataLoader giữ worker giữa các epoch (`persistent_workers`) | Trên Windows mỗi lần tạo worker mất ~7 s; dựng cache giảm 84 s → 20 s, Tip-Adapter-F 166 s → 32 s | TV2 |

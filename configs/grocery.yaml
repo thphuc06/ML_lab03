@@ -7,9 +7,9 @@ image_root: data/grocery_store/dataset
 classnames_file: configs/grocery_classnames.yaml     # tên lớp đọc được cho prompt (TV1 soạn)
 prompt_key: grocery
 
-# TODO(TV3): chốt sau khi chạy thử zero-shot và dò lưới trên val
+# Lưới dò alpha, beta chỉ chạy trên val. alpha mở rộng 5/12 (xem docs/quyet_dinh.md).
 tip_adapter:
   init_alpha: 1.0
   init_beta: 1.0
-  search_alpha: [3.0, 20]
+  search_alpha: [10.0, 50]
   search_beta: [7.0, 200]
