@@ -8,15 +8,76 @@
 % Đặt label cho công thức quan trọng: eq:affinity, eq:tip-logits, ... để các mục khác \ref.
 
 \subsection{Problem Formulation and Notation}
-\todo{TV1: N classes, K shots, C feature dimension; input image, output class scores.}
+
+Let $N$ be the number of classes, $K$ the number of labeled training
+images per class, and $C$ the CLIP feature dimension. Given an image,
+the goal is to produce a score for each of the $N$ classes. The frozen
+image encoder produces an L2-normalized row vector
+$f \in \mathbb{R}^{1 \times C}$. The frozen text encoder supplies the
+class prompt features, stored as normalized rows in
+$W \in \mathbb{R}^{N \times C}$.
 
 \subsection{Training-free Tip-Adapter}
-\todo{TV1: cache construction (keys, values), affinity, residual combination with CLIP.}
-For a test feature $f$, the prediction combines the CLIP zero-shot logits with the cache logits:
+
+At B1 in Fig.~\ref{fig:pipeline-abc}, we encode the $NK$ labeled
+training images and store their normalized embeddings as the rows of
+the key matrix $\Ftrain \in \mathbb{R}^{NK \times C}$. Each row of
+the value matrix $\Ltrain \in \mathbb{R}^{NK \times N}$ is a one-hot
+representation of the corresponding image's class. The keys and
+values keep the same row order~\cite{zhang2022tipadapter}.
+
+At C1, the inner product between $f$ and each cache key is a cosine
+similarity because both vectors have unit norm. Tip-Adapter turns
+these similarities into retrieval weights by applying the exponential
+elementwise:
 \begin{equation}
-  \mathrm{logits} = 100\, f W^{\top} + \alpha\, \exp\!\big(-\beta\,(1 - f \Ftrain^{\top})\big)\, \Ltrain .
+  a = \exp\!\big[-\beta(1 - f\Ftrain^{\top})\big].
+  \label{eq:affinity}
+\end{equation}
+A larger $\beta$ gives relatively more weight to closely matching
+examples. The product $a\Ltrain$ sums these weights by class.
+The implementation combines the cache scores with the zero-shot scores
+using the fixed CLIP logit scale of 100~\cite{tipadaptercode}:
+\begin{equation}
+  z = 100\,fW^{\top} + \alpha\,a\Ltrain .
   \label{eq:tip-logits}
 \end{equation}
+The coefficient $\alpha$ controls how much the cache contributes.
+Setting $\alpha=0$ recovers zero-shot CLIP. The model predicts the
+class with the largest score in $z$, and the app shows the three
+highest-scoring labels. In the group's main protocol, $\alpha$ and
+$\beta$ are selected on a validation split, and the test labels are
+used only for the final evaluation.
 
 \subsection{Tip-Adapter-F and Relation to CLIP-Adapter}
-\todo{TV1: learnable keys, loss, optimizer, epochs; CLIP-Adapter as a special case; multi-modal cache view.}
+
+Tip-Adapter-F initializes the learnable keys with $\Ftrain$. For each
+labeled training batch, it computes the scores in
+\eqref{eq:tip-logits} and minimizes cross-entropy against the training
+labels. Only the keys receive optimizer updates. The one-hot values
+and both CLIP encoders stay fixed. The paper uses AdamW with a cosine
+learning-rate schedule and reports 20 fine-tuning epochs on
+ImageNet~\cite{zhang2022tipadapter,tipadaptercode}. As the keys move,
+their dot products with a query change, which changes the class
+scores retrieved from the cache.
+
+Both CLIP-Adapter and Tip-Adapter combine pretrained knowledge with
+information from labeled examples. CLIP-Adapter fits a two-layer
+bottleneck network on the image feature,
+\begin{equation}
+  f^{a} = \varphi\big(fW_1^{\top} + b_1\big)\,W_2^{\top} + b_2 ,
+  \label{eq:clip-adapter}
+\end{equation}
+where $W_1$ and $W_2$ start from random values and $\varphi$ is a ReLU.
+It then blends the adapted feature with the original one before
+classification~\cite{gao2024clipadapter}. Zhang et al.\ show that the
+cache term of Tip-Adapter can be written in the same two-layer
+form~\cite{zhang2022tipadapter}. The first layer is the key matrix
+$\Ftrain$, the activation is $\varphi(x) = \exp[-\beta(1-x)]$ from
+\eqref{eq:affinity}, the second layer maps the activations to classes
+through $\Ltrain$, and both biases are zero. Two differences follow.
+The hidden dimension equals the number of cached images $NK$ rather
+than a small bottleneck, and the weights are computed directly from
+the few-shot set instead of being trained from a random start.
+Tip-Adapter-F keeps this structure and trains only the first layer,
+starting from the cache instead of from random weights.

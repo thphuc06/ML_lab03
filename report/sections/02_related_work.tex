@@ -8,4 +8,47 @@
 % Bảng tổng hợp số baseline từ paper (Table 1 của paper) đặt ở đây hoặc ở V.A, ghi rõ nguồn.
 % Nhận xét kiểu "chậm, tốn bộ nhớ" về công trình khác là lập luận của tác giả: ghi "according to the authors".
 
-\todo{TV1: vision-language pre-training (CLIP~\cite{radford2021clip}); prompt learning (CoOp~\cite{zhou2022coop}); feature adapters (CLIP-Adapter~\cite{gao2024clipadapter}); linear probe; cache models.}
+CLIP learns a shared representation for images and text from large-scale
+image--text pairs~\cite{radford2021clip}. Zero-shot CLIP scores a query
+image by comparing its embedding with text embeddings of the candidate
+classes. It uses no labeled images from the target task. A linear probe
+uses labeled images to fit a linear classifier on top of frozen CLIP
+image features~\cite{radford2021clip}.
+
+Context Optimization (CoOp) learns the context vectors in the class
+prompts while keeping the CLIP encoders frozen~\cite{zhou2022coop}.
+This changes the text embeddings used to score each class.
+CLIP-Adapter trains a small feature adapter and blends its output with
+the original features. The variant evaluated by Zhang et al. uses a
+visual adapter~\cite{gao2024clipadapter,zhang2022tipadapter}.
+
+A cache model stores key--value pairs and, for a query, retrieves the
+values whose keys are most similar to it. Cache models have been used
+in language modeling~\cite{grave2017cache} and image
+recognition~\cite{orhan2018cache}. According to the authors of
+Tip-Adapter, caches built from a full training set can require a large
+amount of memory~\cite{zhang2022tipadapter}.
+
+Tip-Adapter uses a key--value cache to store the image embeddings and
+class labels of the few-shot examples. Because only $K$ images per
+class are stored, the cache stays small. It adds scores from retrieving
+similar examples to the original CLIP scores. Tip-Adapter-F starts from
+the same cache and fine-tunes its keys while keeping the cached labels
+and both CLIP encoders fixed~\cite{zhang2022tipadapter}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{ImageNet Accuracy From Table 1 of Zhang et al.~\cite{zhang2022tipadapter}. All Methods Use a ResNet-50 Backbone; Few-Shot Methods Use 16 Labeled Training Images per Class.}
+  \label{tab:related_work_imagenet_16shot}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \inputtable{imagenet_16shot_paper}
+\end{table}
+
+In Table~\ref{tab:related_work_imagenet_16shot}, the linear probe scores
+below zero-shot CLIP, while CoOp and CLIP-Adapter both improve on it.
+Tip-Adapter gains 1.70 percentage points over zero-shot CLIP without
+fitting trainable weights. Fine-tuning the cache keys gives
+Tip-Adapter-F the highest accuracy in this comparison. These are the
+authors' ImageNet results. The group's OxfordPets reproduction and
+Grocery Store experiments use separate evaluation protocols.

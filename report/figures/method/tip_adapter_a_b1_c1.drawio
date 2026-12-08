@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="tip-adapter-workflow" name="Tip-Adapter workflow">
+    <mxGraphModel dx="740" dy="260" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="690" pageHeight="180" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="a" value="&lt;div&gt;&lt;b&gt;A - Pretrained CLIP&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Image and text encoders&lt;/div&gt;&lt;div&gt;Frozen weights&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fillColor=#FFFFFF;strokeColor=#252525;fontColor=#171717;fontFamily=Arial;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="14" y="52" width="182" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="&lt;div&gt;&lt;b&gt;B1 - Build the cache&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Labeled training images&lt;/div&gt;&lt;div&gt;Image features ---&gt; keys&lt;/div&gt;&lt;div&gt;One-hot labels ---&gt; values&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fillColor=#FFFFFF;strokeColor=#252525;fontColor=#171717;fontFamily=Arial;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="240" y="52" width="182" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1" value="&lt;div&gt;&lt;b&gt;C1 - Predict and evaluate&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Independent test images&lt;/div&gt;&lt;div&gt;CLIP scores + α × cache scores&lt;/div&gt;&lt;div&gt;Compare to labels ---&gt; accuracy&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fillColor=#FFFFFF;strokeColor=#252525;fontColor=#171717;fontFamily=Arial;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="466" y="52" width="219" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="encode" style="edgeStyle=none;endArrow=block;endFill=1;endSize=5;html=1;strokeColor=#252525;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="a" target="b1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cache" style="edgeStyle=none;endArrow=block;endFill=1;endSize=5;html=1;strokeColor=#252525;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b1" target="c1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="reuse" style="edgeStyle=segmentEdgeStyle;rounded=0;endArrow=block;endFill=1;endSize=5;dashed=1;html=1;strokeColor=#595959;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="a" target="c1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="105" y="30"/>
+              <mxPoint x="575.5" y="30"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="encode-label" value="Encode" style="text;html=0;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#353535;fontFamily=Arial;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="196" y="87" width="44" height="14" as="geometry"/>
+        </mxCell>
+        <mxCell id="cache-label" value="Cache" style="text;html=0;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#353535;fontFamily=Arial;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="422" y="87" width="44" height="14" as="geometry"/>
+        </mxCell>
+        <mxCell id="reuse-label" value="Reuse frozen CLIP at test time" style="text;html=0;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#353535;fontFamily=Arial;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="226" y="10" width="228.5" height="17" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

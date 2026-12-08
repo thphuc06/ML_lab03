@@ -1,0 +1,14 @@
+% Published benchmark values from Zhang et al., ECCV 2022,
+% Table 1 in https://arxiv.org/pdf/2207.09519#page=2.
+\begin{tabular}{@{}lp{0.34\columnwidth}r@{}}
+  \toprule
+  Method & Task-specific adaptation & Accuracy (\%) \\
+  \midrule
+  Zero-shot CLIP & Fixed class prompts & 60.33 \\
+  Linear-probe CLIP & Learned linear classifier & 56.13 \\
+  CoOp & Learned prompt vectors & 62.95 \\
+  CLIP-Adapter & Learned visual adapter & 63.59 \\
+  Tip-Adapter & Cache of features and labels & 62.03 \\
+  Tip-Adapter-F & Fine-tuned cache keys & 65.51 \\
+  \bottomrule
+\end{tabular}
