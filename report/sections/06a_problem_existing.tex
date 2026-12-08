@@ -1,4 +1,4 @@
-\subsection{Real-world Problem and Users}
+\subsection{Real-world Problem and Users}\label{sec:problem}
 
 When loose produce is sold by weight, the attendant must identify the item
 before printing its price label. In the workflow documented by Nhanh.vn, the
@@ -6,25 +6,26 @@ attendant enters the product code on the scale and prints a barcode label for
 the cashier to scan~\cite{nhanhposweighedproducts}. A wrong product code can
 apply the wrong unit price even when the weight is correct.
 
-The prototype helps weighing-counter attendants and cashiers identify a
-product by offering a shortlist of catalog entries for operator confirmation.
+The prototype assists weighing-counter attendants and cashiers by suggesting
+three catalog entries for operator confirmation, and lets store staff add or
+remove seasonal products without retraining a classifier.
 
-\subsection{Existing Solutions and Their Limitations}
+\subsection{Existing Solutions and Their Limitations}\label{sec:existing}
 
-In a manual workflow, the operator enters a price look-up (PLU) code or
-searches an on-screen product list, also known as a picklist. Products with
-similar colors or shapes can be difficult to distinguish when choosing an
-entry. NCR Voyix describes Picklist Assist as a commercial system that uses
-images of items on a self-checkout scale to suggest a shorter list of
+In a manual workflow, the operator enters a price look-up code or searches an
+on-screen product list, also known as a picklist. Products with similar colors
+or shapes can be difficult to distinguish when choosing an entry. NCR Voyix
+describes Picklist Assist as a commercial system that uses images of items on
+a self-checkout scale to suggest a shorter list of
 candidates~\cite{ncrvoyixpicklistassist}.
 
-Adding a new product class requires refitting the linear-probe baseline,
-a linear classifier trained on features from the existing product classes.
-Tip-Adapter stores features from labeled product photos in a
-cache~\cite{zhang2022tipadapter}. The prototype can extend this cache with
+Supervised classifiers trained on a fixed label set, such as our linear-probe
+baseline, must be refit whenever a store adds a new product. Tip-Adapter
+instead stores features from labeled product photos in a
+cache~\cite{zhang2022tipadapter}. The prototype extends this cache with
 examples of the new product while keeping the pretrained CLIP model fixed.
 
-Section~VI-D will compare the time required to add the same new product by
-extending the Tip-Adapter cache or by refitting the linear probe.
-Section~VI-E describes the planned comparison of manual search in the app
-catalog and top-three suggestions.
+Section~\ref{sec:app-speed} compares the time required to add the same new
+product by extending the Tip-Adapter cache or by refitting the linear probe.
+Section~\ref{sec:user-study} compares manual search in the app catalog and
+top-3 suggestions in a user study.

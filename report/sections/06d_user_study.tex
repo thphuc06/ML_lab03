@@ -1,36 +1,24 @@
 \subsection{User Study}\label{sec:user-study}
 
-We plan to recruit 5--10 participants who have not used the prototype
-before. Each participant will use both conditions and select one catalog
-entry per photo. In the manual search condition, participants will browse
-the full catalog or search by product name. In the top-three condition,
-the app will show the three highest-ranked entries. The current study
-interface opens the full catalog automatically when the app signals
-uncertainty. Participants can also open it if they cannot find a match
-among the suggestions. Each participant will use the same device and
-catalog in both conditions.
+We conducted a within-subject user study with five participants (\texttt{P01}--\texttt{P05}) who had not used the prototype before. Each participant completed both conditions on the same desktop browser using the locked 34-product catalog from Section~\ref{sec:app-design} (CPU inference, $\tau=0.72$). In the manual search condition, participants browsed the full catalog or searched by English product name. In the top-3 condition, the interface showed the three highest-ranked suggestions, opened the full catalog automatically when the top score fell below $\tau=0.72$, and allowed manual fallback at any time.
 
-We will draw two non-overlapping photo sets from the Grocery Store test
-split, held out from the Tip-Adapter cache. We plan ten trials per
-condition and will confirm the count after a pilot. One group will start
-with manual search using the first set and then use top-three suggestions
-with the second. The other group will use the same sets in the same order
-but start with top-three suggestions. This helps balance practice effects
-and photo-set difficulty across the two conditions.
+Each participant evaluated two non-overlapping sets of 50 held-out Grocery Store test photos (100 trials per participant, 500 trials in total), none of which appeared in the Tip-Adapter cache. Three participants (\texttt{P01}, \texttt{P03}, \texttt{P05}) started with manual search and then used top-3 suggestions; two (\texttt{P02}, \texttt{P04}) ran in the reverse order to balance practice effects and photo-set difficulty. Selection time was measured from photo display to first selection, including inference wait in the top-3 condition, and a trial was scored correct when the chosen label matched the ground truth. Afterward, each participant rated ease of use and confidence for both conditions on a 1--5 scale and wrote brief feedback.
 
-Selection time runs from the moment the photo appears to the first
-selection. In the top-three condition, it includes the wait for suggestions.
-A selection is correct if it matches the photo's reference label. For each
-participant and condition, we will compute the median selection time and
-the correct-selection rate (correct selections divided by completed trials).
-We will compare the conditions within each participant and report differences
-in time in seconds and differences in rate in percentage points.
-A short questionnaire will cover ease of use, confidence in the chosen
-product, and any difficulties.
+\begin{table}[htbp]
+  \centering
+  \caption{User study results per participant ($n=5$, 50 trials per condition; M$\to$T: manual first, T$\to$M: top-3 first).}
+  \label{tab:user-study}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \inputtable{user_study}
+\end{table}
 
-\noindent\textit{Results.}
-\todo{Confirm the app version and catalog fallback behavior used in the
-study. Report participants by condition order, the device, actual trials
-per condition, valid trial counts and reasons for exclusions, selection
-times, correct-selection rates, paired differences, questionnaire
-feedback, and limits of the study.}
+\resultfig{user_study/user_study_paired}{Per-participant median selection time (left) and correct-selection rate (right) across 50 held-out test photos per condition ($n=5$).}{fig:user-study}
+
+\textit{Results.}
+All 500 trials (250 manual, 250 top-3) were recorded without duplicates or exclusions (Table~\ref{tab:user-study}, Fig.~\ref{fig:user-study}). Every participant was both faster and more accurate with top-3 suggestions than with manual search. Across participants, median selection time fell from 2.45~s to 1.43~s, with a paired median change of $-1.00$~s ($-40.6\%$). Median accuracy rose from 82.0\% to 92.0\% (pooled 208/250 to 228/250), a paired median gain of $+8.0$ percentage points (pp), cutting total errors from 42 to 22.
+
+The 22 remaining errors in the top-3 condition (8.8\%) mostly involved visually similar produce pairs, such as zucchini chosen as cucumber (3 cases), and papaya--pear, mango--lime, pomegranate--nectarine, red grapefruit--orange, and passion fruit--plum (2 each). Because trial logs record only the final selection, these counts do not separate model misses from human choice errors. In the post-study survey (1--5 scale), participants rated top-3 suggestions higher on ease of use (median 5, range 4--5 vs.\ manual median 4, range 2--4) and confidence (all 4 vs.\ manual median 2, range 2--4). Written feedback noted that scrolling or typing across 34 items slowed manual lookup (\texttt{P01}, \texttt{P04}), English product names added a language barrier (\texttt{P03}), and lookalikes were harder to compare in the full catalog (\texttt{P02}, \texttt{P05}), whereas top-3 suggestions still required manual fallback when the true item was absent (\texttt{P03}).
+
+\textit{Limitations.}
+This study used a small sample ($n=5$) and static test photos rather than live items on a retail scale. In addition, the English catalog names matching the CLIP prompts slowed manual text search for Vietnamese-speaking participants (\texttt{P03}), which likely made the top-3 speedup appear larger. These findings therefore reflect our desktop prototype rather than a live retail deployment.

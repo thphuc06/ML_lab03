@@ -1,20 +1,16 @@
-\subsection{Potential Recognition Failures}
+\subsection{Potential Recognition Failures}\label{sec:failure-cases}
 
-We will take a clear reference photo of each selected product, then vary
-one condition at a time: shadow, glare, a plastic bag, or partial
-obstruction. For each photo, we will record whether the correct catalog
-entry appears among the top three and whether the app flags uncertainty.
+To probe failure conditions, we tested 14 targeted cases (\texttt{F01}--\texttt{F14}) against the same locked 34-product catalog from Section~\ref{sec:app-design} (CPU inference, $\tau=0.72$), using held-out Grocery Store test photos~\cite{klasson2019grocery} and controlled edits. None of the source photos appeared in the training or validation splits. Cases \texttt{F01}--\texttt{F05} start from one clear \emph{apple} photo (\texttt{F01}) and apply a single digital edit at a time: diagonal shadow (\texttt{F02}), overhead glare (\texttt{F03}), translucent plastic-bag haze and creases (\texttt{F04}), and 45\% partial occlusion (\texttt{F05}). Cases \texttt{F06}--\texttt{F09} test a visually similar citrus pair (\emph{satsumas}---the catalog label for \emph{satsuma mandarin}---and \emph{orange}) alone and in two-item composites varying which fruit occupies more of the frame. Cases \texttt{F10}--\texttt{F11} are unmodified out-of-catalog packaged items (an orange juice carton with fruit imagery and the word ``orange'', and a plain milk carton). Cases \texttt{F12}--\texttt{F14} are unmodified supermarket photos with real wrapping or lookalikes (\emph{pear} under plastic wrap, Pink Lady \emph{apple} with bubble wrap, and \emph{pomegranate}). Cases \texttt{F01}--\texttt{F09} were checked on the checkout interface and backend service; \texttt{F10}--\texttt{F14} were run through the same backend service.
 
-For visually similar products, we will record the first suggestion and
-whether the correct entry appears in the top three. For photos containing
-two different products, we will specify the target item before scoring and
-vary which item is closer to the camera. We will record which item the app
-suggests and whether it signals uncertainty.
+\begin{table}[htbp]
+  \centering
+  \caption{Representative failure and control cases on the locked 34-product catalog ($\tau=0.72$). ``Flag'' indicates an uncertainty warning (score $<0.72$); ``--'' marks out-of-catalog items.}
+  \label{tab:failure-cases}
+  \scriptsize
+  \setlength{\tabcolsep}{2.4pt}
+  \inputtable{failure_cases}
+\end{table}
 
-For products outside the catalog, we will record the first suggestion,
-its score, and whether the app signals uncertainty.
+Table~\ref{tab:failure-cases} lists nine representative cases; the five omitted controls (\texttt{F02}, \texttt{F03}, \texttt{F05}, \texttt{F06}, \texttt{F14}) all stayed correct at rank~1 with scores between 0.875 and 0.994. Among the controlled edits of \texttt{F01}, shadow, glare, and partial occlusion kept \emph{apple} at rank~1, whereas plastic-bag haze (\texttt{F04}) dropped confidence from 0.996 to 0.437 and flipped rank~1 to \emph{kiwi}, triggering a warning while keeping \emph{apple} at rank~2. On the unmodified citrus pair, \emph{orange} (\texttt{F07}) was confidently misranked as \emph{satsumas} (0.991, no warning), though the true label remained selectable at rank~2. In the two-item composites (\texttt{F08}--\texttt{F09}), rank~1 followed whichever fruit occupied more of the frame, and both triggered warnings (0.637 and 0.535).
 
-\todo{Report representative observed cases with the photo condition,
-target or out-of-catalog status, ranked suggestions, highest score,
-uncertainty warning, and operator response if observed. Record the
-warning threshold and give the number of trials for any rate reported.}
+Two failure modes are most concerning. First, on an unmodified supermarket photo of green \emph{pear} under real plastic wrap (\texttt{F12}), the model predicted \emph{lime}, \emph{mango}, and \emph{apple} at 0.914 confidence, missing \emph{pear} in the top three without triggering a warning. By contrast, a bubble-wrapped Pink Lady \emph{apple} (\texttt{F13}) also missed the top three (\emph{nectarine}, \emph{peach}, \emph{pomegranate}) but triggered a warning (0.670) that opened the full catalog. Second, consistent with the 3.5\% of packaged items left unflagged in Section~\ref{sec:app-design}, the orange juice carton (\texttt{F10}) was predicted as \emph{orange} at 0.849 without warning---likely because CLIP responds to the printed fruit image and text---whereas the plain milk carton (\texttt{F11}) was flagged (0.543). These cases illustrate why confidence thresholding alone cannot catch all wrapping or packaging errors, and why operator confirmation, reference thumbnails, and weighing a single unwrapped item remain necessary.

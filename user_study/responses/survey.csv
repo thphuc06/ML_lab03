@@ -1,0 +1,6 @@
+participant_id,manual_ease_1_to_5,top3_ease_1_to_5,manual_confidence_1_to_5,top3_confidence_1_to_5,feedback
+P01,2,4,2,4,"Thủ công phải nhập tên hoặc tìm trong nhiều loại, gây mất thời gian."
+P02,2,5,2,4,"Vài loại gần gần giống nhau khó nhận biết thủ công."
+P03,4,4,3,4,"Rào cản ngôn ngữ khiến việc tìm kiếm thủ công dựa vào tên bị chậm. Chọn gợi ý đôi lúc không có trong Top 3, phải tìm thủ công."
+P04,4,5,2,4,"Danh sách nhiều món, thao tác tìm dễ bỏ qua hoặc bấm nhầm."
+P05,4,5,4,4,Một số loại giống nhau không nằm gần nhau để so sánh khi chọn thư công thay vì top 3. Hoặc là hoàn toàn khác hình mẫu.

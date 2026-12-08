@@ -62,3 +62,12 @@
 % Ký hiệu dùng chung, khớp paper
 \newcommand{\Ftrain}{F_{\mathrm{train}}}
 \newcommand{\Ltrain}{L_{\mathrm{train}}}
+
+% Căn giữa hàng tác giả thứ hai trong IEEEtran (5 tác giả: 3 trên, 2 dưới)
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
