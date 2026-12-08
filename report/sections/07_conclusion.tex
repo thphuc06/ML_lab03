@@ -1,10 +1,3 @@
-We built a produce lookup prototype that uses Tip-Adapter to suggest
-catalog entries for operator confirmation. Store staff can add products
-from labeled photos while keeping CLIP fixed.
-\todo{State the main Grocery Store finding and the outcome of the user study,
-including any trade-off between selection time and correctness.}
-\todo{Describe the most consequential observed failure and the conditions
-under which it occurred.}
-A follow-up study could test the prototype with store staff at a weighing
-counter under the lighting, packaging, and catalog conditions they encounter
-during normal operations.
+We reproduced Tip-Adapter on OxfordPets using validation-based model selection, evaluated it on the 34-class Grocery Store produce subset, and built a weighing-counter prototype on top of frozen CLIP RN50 and training-free Tip-Adapter. At $K=16$ (three seeds), training-free Tip-Adapter improved over zero-shot CLIP (70.42\% vs.\ 57.63\% top-1; 91.59\% vs.\ 85.21\% top-3) and avoided retraining when adding or removing products, although Tip-Adapter-F (78.91\% top-1) and the linear probe (79.26\% top-1) reached higher top-1 accuracy. Speed measurements showed negligible cache overhead at inference, whereas encoding ten augmented views per photo made 16-photo product addition slower than refitting a fixed-$C$ linear probe at 34 classes.
+
+In our five-participant user study (500 trials), top-3 suggestions lowered median selection time from 2.45~s to 1.43~s (paired median reduction 40.6\%) and raised median accuracy from 82.0\% to 92.0\% (paired median gain $+8.0$~pp). However, 22 of 250 top-3 trials were still wrong on lookalike produce, English catalog labels disadvantaged manual search for Vietnamese speakers, and targeted failure tests showed unflagged errors on real plastic-wrapped produce and fruit-illustrated packaging. Future work should test localized Vietnamese labels under live counter lighting, evaluate faster single-view cache updates with re-calibrated uncertainty thresholds, and improve out-of-catalog rejection for packaged goods.

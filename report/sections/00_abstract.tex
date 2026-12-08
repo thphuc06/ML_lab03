@@ -1,13 +1,1 @@
-At a weighing counter, loose produce must be matched to the correct store
-catalog entry before a price label can be printed. We developed a prototype
-that uses Tip-Adapter with pretrained CLIP to suggest three catalog entries
-from a product photo. An operator confirms the match, and store staff can add
-a product from labeled photos without refitting the model. We reproduced
-Tip-Adapter on OxfordPets and plan to evaluate it on the produce subset of the
-Grocery Store Dataset. In a planned user study, the same participants will
-try manual catalog search and top-three suggestions. We will measure how long
-they take to select an entry and how often they select the correct one.
-\todo{Give the main Grocery Store test metric for Tip-Adapter and its
-baseline under the same backbone and number of shots.}
-\todo{Give the actual participant count and the main user-study results
-for selection time and correct-selection rate.}
+At a weighing counter, loose produce must be matched to the correct store catalog entry before a price label can be printed. We built a produce lookup prototype that uses training-free Tip-Adapter on a frozen pretrained CLIP ResNet-50 encoder to suggest three candidate products from a photo. An operator confirms the match, and store staff can add new products from labeled photos by extending the cache without retraining a classifier. We reproduced Tip-Adapter on OxfordPets and evaluated it on the 34-class produce subset of the Grocery Store Dataset across 1 to 16 shots over three seeds. At 16 shots, training-free Tip-Adapter reached 70.42 percent top-1 and 91.59 percent top-3 accuracy compared with 57.63 percent top-1 for zero-shot CLIP, while fine-tuned Tip-Adapter-F reached 78.91 percent top-1 and 96.77 percent top-3 accuracy. In a small within-subject study with five participants across 500 trials, top-3 suggestions reduced median selection time from 2.45 seconds to 1.43 seconds and raised the median correct-selection rate from 82.0 percent to 92.0 percent over manual search. Targeted failure tests on 14 cases showed that real plastic wrapping and fruit imagery printed on packaging can still cause high-confidence errors, so operator confirmation remains necessary.

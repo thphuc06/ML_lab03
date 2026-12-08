@@ -1,0 +1,16 @@
+% Summary of representative VI.F cases from tv5_vi_f_images/vi_f_results.csv (34 classes, RN50, K=16, tau=0.72).
+\begin{tabular}{@{}llllccc@{}}
+\toprule
+ID & Condition & Target & Top-1 (2nd) & Score & Flag & Top-3 \\
+\midrule
+F01 & Clear ref. & apple & apple (pear) & 0.996 & No & Yes \\
+F04 & Sim.\ bag & apple & kiwi (apple) & 0.437 & Yes & Yes \\
+F07 & Similar B & orange & satsumas (orange) & 0.991 & No & Yes \\
+F08 & 2-item (tgt) & satsumas & satsumas (orange) & 0.637 & Yes & Yes \\
+F09 & 2-item (oth) & satsumas & orange (satsumas) & 0.535 & Yes & Yes \\
+F10 & Non-cat.\ juice & \emph{none} & orange (lemon) & 0.849 & No & -- \\
+F11 & Non-cat.\ milk & \emph{none} & tomato (apple) & 0.543 & Yes & -- \\
+F12 & Real bag & pear & lime (mango) & 0.914 & No & No \\
+F13 & Real wrap & apple & nectarine (peach) & 0.670 & Yes & No \\
+\bottomrule
+\end{tabular}
