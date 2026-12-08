@@ -11,16 +11,44 @@
 %  - Sơ đồ A -> B1 -> C1 (Fig.~\ref{fig:pipeline-abc}).
 %  - Contribution của nhóm, tách rõ với phần tái sử dụng.
 
-\todo{TV1: few-shot image classification problem, why machine learning, learning setting.}
+Loose fruits and vegetables often have no barcode. At a checkout scale,
+the shopper or cashier must identify the item and find it in the catalog.
+We treat this as supervised few-shot image classification. Given a text
+description and a few labeled images for each class, the system uses
+visual cues such as shape, color, and texture to rank candidate products
+for an unseen image. The proposed web app shows the three highest-scoring
+candidates for the user to confirm.
 
-We study Tip-Adapter~\cite{zhang2022tipadapter}, which adapts the pretrained CLIP model~\cite{radford2021clip} to new classes from a few labelled images per class without training. \todo{TV1: paper details, CORE rank, reason for choosing.}
+We study \emph{Tip-Adapter: Training-Free Adaption of CLIP for Few-Shot
+Classification} by Zhang et al.~\cite{zhang2022tipadapter}, published at
+the European Conference on Computer Vision (ECCV) in 2022. ECCV is
+ranked A* in CORE2023~\cite{core2023eccv}. Tip-Adapter adds evidence from
+labeled examples to the scores of pretrained Contrastive Language--Image
+Pre-training (CLIP)~\cite{radford2021clip}. This fits a changing product
+catalog because a user can add a class by supplying its name and a few
+example images for the cache without running a new training cycle.
 
-\widefig{method/pipeline_abc}{Overview: pretrained model A (CLIP) is adapted with a few labelled images B1 from the new dataset and evaluated on a disjoint test set C1. \todo{TV1}}{fig:pipeline-abc}
+Fig.~\ref{fig:pipeline-abc} shows how the frozen CLIP encoders (A) are used
+to build a cache from labeled training images (B1) and then to predict on
+held-out test images (C1).
 
-Our contributions are:
+\widefig{method/tip_adapter_a_b1_c1}{Few-shot classification with Tip-Adapter. A supplies the frozen CLIP encoders. B1 builds the cache from labeled training images. C1 uses the same CLIP model and the cache to score independent test images.}{fig:pipeline-abc}
+
+The project reuses OpenAI's pretrained CLIP encoders and evaluates the
+authors' public implementation as a reference~\cite{tipadaptercode}.
+The group's contributions are the following.
 \begin{itemize}
-  \item \todo{TV1: reproduction of a key result of the paper (Section~\ref{sec:results}).}
-  \item \todo{TV1: evaluation on a new dataset, Grocery Store produce subset~\cite{klasson2019grocery}.}
-  \item \todo{TV1: ablation study.}
-  \item \todo{TV1: application for barcode-less produce checkout with instant product addition, evaluated by speed measurements and a user study.}
+  \item Reimplement the cache-based pipeline and reproduce a selected
+        16-shot OxfordPets result under the protocols described in
+        Section~\ref{sec:protocol}.
+  \item Evaluate the methods and baselines on the produce subset of the
+        Grocery Store Dataset~\cite{klasson2019grocery}, outside the
+        datasets evaluated in the Tip-Adapter paper.
+  \item Examine how cache weighting, the number of labeled examples, and
+        other experimental choices affect the results in an ablation study.
+  \item Build a checkout app with top-three suggestions and cache-based
+        product addition. Assess its latency and compare top-three
+        suggestions with manual catalog lookup in a small user
+        study.\todo{Keep the user-study claim only if the study is
+        completed (Section~\ref{sec:user-study}).}
 \end{itemize}
