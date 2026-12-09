@@ -50,7 +50,7 @@ Khai báo kiểu dữ liệu trong `backend/schemas.py`. Tài liệu tự sinh k
 | POST | `/api/products` | multipart `name`, `images[]` (1–16 ảnh), `prompt_name` (tuỳ chọn) | `{product_id, name, n_images, add_time_ms}` |
 | GET | `/api/products/{product_id}/image` | | file ảnh mẫu của món (`example_url` trỏ tới đây) |
 | DELETE | `/api/products/{product_id}` | | `{ok}` |
-| GET | `/api/study/trials` | query `participant_id`, `n_per_mode` (1–50, mặc định 10) | `{participant_id, group, order, n_per_mode, trials: [{trial_id, block, mode, image_url, target_id, target_name}], logged_trial_ids}` |
+| GET | `/api/study/trials` | query `participant_id`, `n_per_mode` (1–50, mặc định 50) | `{participant_id, group, order, n_per_mode, trials: [{trial_id, block, mode, image_url, target_id, target_name}], logged_trial_ids}` |
 | GET | `/api/study/images/{index}` | | file ảnh test của lượt thử (`image_url` trỏ tới đây) |
 | POST | `/api/study/log` | JSON `{participant_id, trial_id, mode, target_id, chosen_id, elapsed_ms}` | `{ok}`; ghi thêm một dòng vào `user_study/responses/<participant_id>.csv` |
 
@@ -102,7 +102,8 @@ store/examples/<id>/        ảnh mẫu; món người dùng thêm có thêm sho
 ```
 
 **Demo thêm món mới:** mang vài món rau củ Việt Nam không có trong Grocery Store (ví dụ rau muống,
-khổ qua, thanh long), chụp trực tiếp bằng webcam hoặc điện thoại trong video. Không cần dataset riêng.
+khổ qua, thanh long), chụp trực tiếp bằng webcam của máy chạy app trong video (hoặc chụp bằng điện thoại,
+chép ảnh sang máy rồi dùng nút "Tải ảnh"). Không cần dataset riêng.
 
 ## Chạy
 
@@ -148,8 +149,10 @@ npm run dev
 ```
 
 Mở http://localhost:5173. Frontend gọi backend ở cổng 8000; backend ở địa chỉ khác thì xem
-[frontend/README.md](frontend/README.md) (biến `VITE_API_URL`). Camera chỉ bật được ở `localhost` hoặc `https`;
-ở địa chỉ khác dùng nút "Tải ảnh".
+[frontend/README.md](frontend/README.md) (biến `VITE_API_URL`).
+
+App chỉ chạy cục bộ trên một máy (`localhost`), không deploy lên server và chưa hỗ trợ mở từ máy khác trong
+mạng LAN (lý do và cách dùng ảnh chụp bằng điện thoại: mục "Camera" của [frontend/README.md](frontend/README.md)).
 
 ## Kiểm thử
 
@@ -238,7 +241,7 @@ Cần file split của TV3 (dùng tập val). Chưa có thì script báo lỗi v
 `GET /api/study/trials?participant_id=P01` trả kế hoạch lượt thử của một người, theo `user_study/protocol.md`:
 
 - Hai khối: `manual` (tìm trong danh mục) và `top3` (chọn trong gợi ý), mỗi khối `n_per_mode` ảnh
-  (mặc định 10, theo kế hoạch trong mục VI.E của report; **TV5 chốt** sau buổi tập dượt).
+  (mặc định 50: buổi user test thật của TV5 với P01–P05 dùng 50 ảnh mỗi khối, tức 100 lượt mỗi người).
 - Ảnh lấy từ tập **test** (không nằm trong cache), chỉ của các món Grocery có trong danh mục. Một bộ ảnh
   chung cho mọi người, cố định theo seed, trải đều qua các lớp.
 - Bộ ảnh chia hai nửa X, Y không trùng nhau, để người thử không gặp lại cùng một ảnh ở khối sau.
@@ -336,7 +339,8 @@ không biết phải build lại):
 | Frontend báo "Không kết nối được backend" | Backend chưa chạy hoặc khác cổng 8000. Chạy `uvicorn app.backend.main:app --port 8000`; backend ở cổng khác thì đặt `VITE_API_URL` (xem frontend/README.md) |
 | `npm run dev` báo cổng 5173 đang bận | Còn một Vite cũ đang chạy: đóng terminal đó. Cổng cố định vì backend chỉ cho phép (CORS) `localhost:5173` |
 | `uvicorn` báo cổng 8000 đang bận | Còn một backend cũ đang chạy: đóng terminal đó |
-| Camera không bật | Chỉ bật được ở `localhost` hoặc `https`, và trình duyệt phải được cho phép dùng camera. Không được thì dùng nút "Tải ảnh" |
+| Camera không bật | Mở app đúng ở http://localhost:5173 trên máy chạy backend và cho phép trình duyệt dùng camera; webcam đang bị ứng dụng khác chiếm thì đóng ứng dụng đó. Không được thì dùng nút "Tải ảnh" |
+| Mở app từ điện thoại hoặc máy khác trong LAN không được | App chỉ chạy cục bộ (Vite nghe ở `localhost`, CORS chỉ cho `localhost:5173`). Chép ảnh sang máy chạy app rồi dùng nút "Tải ảnh" |
 | Dòng trạng thái báo ngưỡng 0.50 thay vì 0.72 | Backend in cảnh báo `... không khớp danh mục hiện tại`: split, tên lớp, prompt hoặc alpha/beta đã đổi so với lúc chọn ngưỡng. Chạy lại `python app/calibrate_threshold.py --ood` (thêm `--store app/backend/store/study` cho danh mục user test) |
 | Danh mục rỗng, màn hình Thử nghiệm báo 409 | Chưa có `data/splits/grocery_produce.json` của TV3. Vẫn thêm món tay được |
 | Khởi động backend lâu | Lần đầu tải CLIP (~244 MB) và dựng cache từ split; các lần sau nạp lại từ `store/` |

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * Lấy ảnh đầu vào: chụp từ webcam, hoặc tải file ảnh (trên điện thoại nút này mở luôn camera).
+ * Lấy ảnh đầu vào: chụp từ webcam, hoặc tải file ảnh có sẵn trên máy (ví dụ ảnh chụp bằng điện thoại rồi chép sang).
  *
  * Props:
  *   onCapture(blobs)  gọi với mảng Blob/File: một ảnh khi bấm Chụp, một hoặc nhiều ảnh khi tải file

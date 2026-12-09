@@ -55,10 +55,13 @@ Thành phần dùng chung:
 
 ## Camera
 
-- Trình duyệt chỉ cho mở camera ở `http://localhost` hoặc `https`. Mở app từ máy khác qua địa chỉ LAN
-  (ví dụ điện thoại vào `http://192.168.x.x:5173`) thì camera không bật được; khi đó dùng nút **Tải ảnh**
-  (trên điện thoại nút này mở luôn camera của máy).
-- Ảnh chụp điện thoại có thông tin xoay (EXIF) được backend xoay lại đúng chiều trước khi đưa vào model.
+- App chạy cục bộ trên **một máy**: mở http://localhost:5173 trên chính máy chạy backend. Trình duyệt chỉ cho
+  mở camera ở `http://localhost` (hoặc `https`), nên webcam của máy này dùng được sau khi bấm cho phép.
+- App **chưa hỗ trợ** mở từ máy khác trong mạng LAN (ví dụ điện thoại vào `http://192.168.x.x:5173`): Vite
+  chỉ nghe ở `localhost`, backend chỉ cho phép (CORS) trang ở `http://localhost:5173` và `http://127.0.0.1:5173`,
+  và frontend mặc định gọi backend ở `http://localhost:8000`.
+- Muốn dùng ảnh chụp bằng điện thoại: chép ảnh sang máy chạy app rồi dùng nút **Tải ảnh**. Ảnh có thông tin
+  xoay (EXIF) được backend xoay lại đúng chiều trước khi đưa vào model.
 
 ## Màn hình Thử nghiệm: cách đo
 
@@ -68,6 +71,9 @@ Thành phần dùng chung:
 - Người thử không được báo đúng/sai trong lúc làm. Trong lúc làm, các tab khác bị khoá.
 - Ghi log lỗi (mất mạng...) thì có nút "Ghi lại", giữ nguyên lựa chọn và thời gian của lần bấm đầu.
   Bấm đúp chỉ được ghi một lần.
+- Khối gợi ý mà lấy gợi ý lỗi (ví dụ backend tắt): app mở sẵn danh mục để người thử vẫn chọn được và có nút
+  "Lấy lại gợi ý"; đồng hồ không dừng. Lượt đó vẫn ghi `mode = top3` nên log không phân biệt được; nếu xảy ra
+  trong buổi thật thì ghi chú lại mã người thử và lượt để loại khi phân tích.
 - Buổi thử bị ngắt (tải lại trang, đóng nhầm trình duyệt): nhập lại đúng mã thì app hỏi rồi làm tiếp từ lượt
   chưa làm; mã đã làm đủ thì không cho làm lại. Log không bị trùng lượt.
 - Log ghi vào `user_study/responses/<mã>.csv` (cột: xem [../README.md](../README.md)).

@@ -14,16 +14,18 @@
 \subsection{Application Design}\label{sec:app-design}
 
 \textit{Architecture.}
-The prototype is a web application with three layers (Fig.~\ref{fig:app-arch}).
-A browser client, written in React, captures a photo with the device camera or
-accepts an uploaded image, and displays the suggestions. A web service built with
-FastAPI validates each request and passes it to a catalog manager, which holds
-the frozen CLIP RN50 encoders~\cite{radford2021clip}, the Tip-Adapter cache, and
-the text classifier $W$ of the products currently on sale. The catalog manager
-calls the same Tip-Adapter implementation that produced the results in
-Section~\ref{sec:results}, so the deployed predictions follow
-\eqref{eq:tip-logits} exactly. Every change to the catalog is written to disk, so
-added and removed products persist when the service restarts.
+The prototype is a web application built from four components
+(Fig.~\ref{fig:app-arch}). A browser client, written in React, captures a photo
+with the device camera or accepts an uploaded image, and displays the
+suggestions. A web service built with FastAPI validates each request and passes
+it to a catalog manager, which keeps the Tip-Adapter cache, the text classifier
+$W$ of the products currently on sale, and their names and reference images.
+The catalog manager delegates all model computation to the Tip-Adapter core,
+the same implementation that produced the results in Section~\ref{sec:results}.
+The core runs the frozen CLIP RN50 encoders~\cite{radford2021clip} and evaluates
+\eqref{eq:tip-logits}, so the deployed predictions follow the method exactly.
+Every change to the catalog is written to disk, so added and removed products
+persist when the service restarts.
 
 \widefig{app/architecture}{Architecture of the prototype. Green components were implemented by us; gray components are reused: the pretrained CLIP encoders, the Tip-Adapter formulation, and the Grocery Store data. Dashed arrows denote steps that run offline.}{fig:app-arch}
 
@@ -31,12 +33,13 @@ added and removed products persist when the service restarts.
 The catalog starts with the \appnum{nProducts} produce classes of the Grocery
 Store subset (Table~\ref{tab:grocery-stats}). For each class, the cache holds
 $K=16$ training images sampled with seed~1. These are the same images used by
-the seed-1 runs summarized in Table~\ref{tab:grocery-main}. Validation and test images never
-enter the cache. As in the original method, each key is the
-$\ell_2$-normalized mean of the CLIP features of ten randomly augmented views of
-the image. The text classifier uses the prompt template of our experiments, and
-$\alpha$ and $\beta$ are the values selected on the validation split for this
-run. With this configuration, the application reaches \appnum{appTestTopOne}\%
+the 16-shot, seed-1 runs summarized in Table~\ref{tab:grocery-main}. Validation and test images never
+enter the cache. As in the official implementation~\cite{tipadaptercode}, each
+key is the L2-normalized mean of the CLIP features of ten randomly augmented
+views of the image. The text classifier uses the prompt template of our
+experiments, and $\alpha=\appnum{appAlpha}$ and $\beta=\appnum{appBeta}$ are the
+values selected on the validation split in the seed-1, 16-shot Tip-Adapter run.
+With this configuration, the application reaches \appnum{appTestTopOne}\%
 top-1 and \appnum{appTestTopThree}\% top-3 accuracy on the \appnum{thrTestN} test
 images. These values come from a single seed, so they differ from the three-seed
 means in Table~\ref{tab:grocery-main}.
@@ -58,11 +61,12 @@ and between one and $K$ photos of the new product. The English name is offered
 because the CLIP text encoder was trained on English captions, so a Vietnamese
 display name can be paired with an English prompt name such as
 \emph{water spinach}. Each photo is encoded into a key in the same way as the
-initial cache. The keys are appended to $\Ftrain$, a new one-hot column is added
-to $\Ltrain$, and the text embedding of the prompt name is appended to $W$.
+initial cache. The new keys are appended to $\Ftrain$, $\Ltrain$ gains one
+column for the new product and one one-hot row for each new key, and the text
+embedding of the prompt name is appended to $W$.
 No parameter is optimized and CLIP stays frozen, so the new product can be
-recognized from the next prediction onward. Removing a product deletes its keys,
-its column of $\Ltrain$, and its row of $W$. We limit each product to $K$ photos
+recognized from the next prediction onward. Removing a product deletes its keys
+together with their rows of $\Ltrain$, its column of $\Ltrain$, and its row of $W$. We limit each product to $K$ photos
 because the cache term in \eqref{eq:tip-logits} sums the affinities of all keys of
 a class. A product with many more keys than the others would therefore receive
 a systematically larger cache score.
@@ -88,12 +92,12 @@ Tip-Adapter is a closed-set classifier: it ranks the catalog products even for
 an item that is not in the catalog. The operator needs to search manually only
 when the correct product is not among the three suggestions, so the flag is
 intended to detect these top-3 misses. A photo is flagged when its highest
-softmax score is below $\tau$. We select $\tau$ on the validation split from
-$\{0, 0.01, \dots, 1\}$ by maximizing Youden's index~\cite{youden1950index}
-$J(\tau) = \mathrm{TPR}(\tau) - \mathrm{FPR}(\tau)$. The true positive rate (TPR)
-is the fraction of top-3 misses that are flagged. The false positive rate (FPR)
-is the fraction of the remaining photos that are flagged. Ties are broken toward
-the smallest $\tau$. The selected value is $\tau = \appnum{thr}$; the thresholds
+softmax score is below $\tau$. For a given $\tau$, the true positive rate (TPR)
+is the fraction of top-3 misses that are flagged, and the false positive rate
+(FPR) is the fraction of the remaining photos that are flagged. We select $\tau$
+on the validation split from $\{0, 0.01, \dots, 1\}$ by maximizing Youden's
+index~\cite{youden1950index} $J(\tau) = \mathrm{TPR}(\tau) - \mathrm{FPR}(\tau)$,
+breaking ties toward the smallest $\tau$. The selected value is $\tau = \appnum{thr}$; the thresholds
 \appnum{thrTies} share the maximum. The validation split contains only
 \appnum{thrValEvents} top-3 misses among its \appnum{thrValN} images, so the
 estimate of $\tau$ relies on few positive cases.
@@ -110,14 +114,14 @@ explain part of this drop. To test items outside the catalog, we also scored
 the \appnum{oodN} packaged-product images in the test list of the Grocery Store
 dataset~\cite{klasson2019grocery}. Packaged products are not part of the produce
 catalog, and the flag marks \appnum{oodAlert}\% of these images. Packaged goods
-look very different from produce, so they are easier to detect as out-of-catalog
-items. We did not evaluate unlisted produce that resembles catalog items, which
+look very different from produce, so they are likely easier to detect as
+out-of-catalog items. We did not evaluate unlisted produce that resembles catalog items, which
 is likely to be harder to detect.
 
 \textit{Study mode.}
 A fourth screen supports the user study in Section~\ref{sec:user-study}. It
 presents test photos that are not in the cache under either manual catalog search
-or top-three suggestions. For each trial, it logs the elapsed time from photo
+or top-3 suggestions. For each trial, it logs the elapsed time from photo
 display to selection and whether the selected product is correct. Both
 conditions use the same interface and catalog view, and the application times
 them in the same way.

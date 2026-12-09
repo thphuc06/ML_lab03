@@ -17,6 +17,7 @@ Thiếu file kết quả nào thì bỏ qua nhóm khoá đó (in cảnh báo). D
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -48,6 +49,21 @@ def _count(x: float) -> int:
     return n
 
 
+def series(items: list[str]) -> str:
+    """Liệt kê kiểu tiếng Anh (Mỹ) cho phần chữ: "a", "a and b", "a, b, and c"."""
+    if len(items) <= 2:
+        return " and ".join(items)
+    return ", ".join(items[:-1]) + ", and " + items[-1]
+
+
+def hardware_name(text: str) -> str:
+    """Tên phần cứng đọc từ máy -> tên in trong report: bỏ ký hiệu (R), (TM) và đuôi xung nhịp.
+    Ví dụ "Intel(R) Core(TM) i5-14400F" -> "Intel Core i5-14400F"."""
+    text = re.sub(r"\((R|TM)\)", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+CPU\s*@.*$", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def tex_escape(text: str) -> str:
     for char, repl in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("$", r"\$"), ("#", r"\#"),
                        ("_", r"\_"), ("{", r"\{"), ("}", r"\}"), ("~", r"\textasciitilde{}"), ("^", r"\^{}")):
@@ -77,7 +93,10 @@ def threshold_numbers(r: dict) -> dict[str, str]:
         "thrTestTopOneConfident": pct(test["top1_confident"]),
         "appTestTopOne": f"{r['test_no_threshold']['top1']:.2f}",
         "appTestTopThree": f"{r['test_no_threshold']['top3']:.2f}",
-        "thrTies": ", ".join(f"{c['threshold']:.2f}" for c in curve if abs(c["j"] - val["j"]) < 1e-9),
+        "thrTies": series([f"{c['threshold']:.2f}" for c in curve if abs(c["j"] - val["j"]) < 1e-9]),
+        # alpha, beta của danh mục (chọn trên val ở lượt Tip-Adapter chính của TV3: 16-shot, seed 1)
+        "appAlpha": f"{r['catalog']['alpha']:.2f}",
+        "appBeta": f"{r['catalog']['beta']:.2f}",
     }
     # Val: JSON chỉ có tỉ lệ, suy số ca từ ba tỉ lệ ở ngưỡng đã chọn:
     #   alert = (ca*recall + (n - ca)*false) / n   =>   ca = n*(alert - false) / (recall - false)
@@ -94,8 +113,8 @@ def threshold_numbers(r: dict) -> dict[str, str]:
 def speed_numbers(r: dict) -> dict[str, str]:
     """Tốc độ: dự đoán, thêm món, train lại linear probe (trung vị và p95, ms)."""
     out = {
-        "gpu": tex_escape(r["env"].get("gpu", "--")),
-        "cpu": tex_escape(r["env"].get("cpu", "--")),
+        "gpu": tex_escape(hardware_name(r["env"].get("gpu", "--"))),
+        "cpu": tex_escape(hardware_name(r["env"].get("cpu", "--"))),
         "python": tex_escape(r["env"].get("python", "--")),
         "torch": tex_escape(r["env"].get("torch", "--").split("+")[0]),   # "2.11.0+cu128" -> "2.11.0"
         "cuda": tex_escape(r["env"].get("cuda", "--")),

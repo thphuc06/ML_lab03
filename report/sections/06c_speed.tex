@@ -29,16 +29,17 @@ encoding, the cache term, and the softmax, but not upload or image decoding.
 Zero-shot CLIP and Tip-Adapter are interleaved photo by photo, so both run under
 the same machine conditions. We also time the scoring step alone on precomputed
 features to isolate the cost of the cache. For product addition, we add a
-product with 4, 8, and 16 photos, repeat each setting \appnum{repeatsAdd} times
-after one warm-up run, and remove the product after each repetition. We also
-time a variant that encodes one augmented view per photo instead of ten.
+temporary product with 4, 8, and 16 photos, taken from training images that are
+not in the cache. We repeat each setting \appnum{repeatsAdd} times after one
+warm-up run and remove the product after each repetition. We also time a variant
+that encodes one augmented view per photo instead of ten.
 
 As a conventional classifier, we use the linear probe from
 Section~\ref{sec:results}, which is logistic regression on CLIP features. To
 recognize a new product with \appnum{lpNewImages} photos, the probe must encode
 these photos once and then be refit on all \appnum{lpTrainN} few-shot features of
 the \appnum{lpClasses} classes. We report the sum of the two steps, either with
-the regularization coefficient fixed at its validation-selected value
+the inverse regularization strength fixed at its validation-selected value
 $C=\appnum{lpC}$ or with $C$ selected again on the validation split. The refit
 runs on the CPU in both columns of Table~\ref{tab:app-speed}, so the GPU and
 CPU columns differ only in the time to encode the photos.
@@ -52,13 +53,14 @@ CPU columns differ only in the time to encode the photos.
 \end{table}
 
 \textit{Prediction.}
-The cache adds no measurable latency. On the GPU, the median time per photo is
+The cache adds negligible latency. On the GPU, the median time per photo is
 \appnum{predTipGpu}~ms for Tip-Adapter and \appnum{predZeroShotGpu}~ms for
 zero-shot CLIP. On the CPU, the two medians are \appnum{predTipCpu}~ms and
 \appnum{predZeroShotCpu}~ms. Their difference is small relative to the spread
 of individual measurements. Scoring an encoded photo against all \appnum{nKeys} keys
 takes an extra \appnum{cacheStepGpu}~ms on the GPU and \appnum{cacheStepCpu}~ms
-on the CPU. The image encoder therefore accounts for nearly all of the latency.
+on the CPU. Image preprocessing and encoding therefore account for nearly all
+of the latency.
 The GPU is slower than the CPU for this small step, probably because of kernel
 launch overhead with a single photo. On this CPU, without a GPU, 95\% of
 predictions finish within \appnum{predTipCpuP95}~ms.
@@ -79,21 +81,24 @@ faster than refitting the linear probe on both devices. In the
 cache-augmentation ablation of Section~\ref{sec:results}, Tip-Adapter caches
 built with one or ten views had similar top-1 and top-3 accuracy, but the
 single-view cache had a lower macro-F1. The prototype keeps ten views to match
-the original method and our experiments. A single view is a faster alternative
+the official implementation and our experiments. A single view is a faster alternative
 that would require re-validating the uncertainty threshold.
 
 \textit{Discussion.}
-With \appnum{nProducts} products, the cache is not faster than refitting the
-linear probe. Its main benefit is that it removes the training step. A product
+With \appnum{nProducts} products and ten views per photo, adding a product to the
+cache is not faster than refitting the linear probe with a fixed $C$. The main
+benefit of the cache is that it removes the training step. A product
 is recognizable as soon as its photos are encoded, no optimization or
 hyperparameter search is run, and the keys and text embeddings of existing
 products stay unchanged. The linear probe, in contrast, is refit on the
 features of every product, so these features must be stored. Its cost is also
 expected to grow with the size of the catalog. Selecting $C$ again raises the
 probe's time to \appnum{lpSearchGpu}~ms on the GPU and \appnum{lpSearchCpu}~ms
-on the CPU. We measured a single catalog size, so how the two costs scale with
+on the CPU, so on the GPU the ten-view cache update is then the faster of the
+two. We measured a single catalog size, so how the two costs scale with
 larger catalogs remains to be tested. The measurements also come from
-\appnum{repeatsAdd} repetitions per setting on one machine. The CPU 95th
+\appnum{repeatsAdd} repetitions per setting on one machine. With so few
+repetitions, the 95th percentile lies close to the slowest run. The CPU 95th
 percentiles for eight and sixteen photos (\appnum{addEightCpuP95}~ms and
-\appnum{addSixteenCpuP95}~ms) reflect isolated slow repetitions, so they should
-be interpreted with caution.
+\appnum{addSixteenCpuP95}~ms) are driven by one or two slow repetitions, so they
+should be interpreted with caution.

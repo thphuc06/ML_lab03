@@ -29,7 +29,7 @@ const PARTICIPANT_RE = /^P\d{2,3}$/
 export default function Study({ onLockNav }) {
   const [phase, setPhase] = useState('setup')          // setup -> intro (trước mỗi khối) -> trial -> done
   const [participantId, setParticipantId] = useState('P01')
-  const [nPerMode, setNPerMode] = useState(10)          // TẠM: TV5 chốt số ảnh mỗi khối
+  const [nPerMode, setNPerMode] = useState(50)          // số ảnh mỗi khối của buổi user test thật (TV5)
   const [plan, setPlan] = useState(null)
   const [products, setProducts] = useState([])
   const [index, setIndex] = useState(0)                 // lượt hiện tại trong plan.trials
@@ -218,16 +218,26 @@ function StudyTrial({ trial, products, onChoose }) {
     }
   }, [trial.image_url])
 
+  /**
+   * Khối top3: lấy gợi ý cho ảnh đang hiện. Lỗi (ví dụ mất kết nối backend) thì mở sẵn danh mục để người thử
+   * vẫn chọn được, như khi app "không chắc", và cho bấm "Lấy lại gợi ý". Đồng hồ không dừng trong lúc này.
+   */
+  function requestSuggestions() {
+    setError(null)
+    predict(image.blob, 3)
+      .then((r) => {
+        setSuggest(r)
+        if (r.uncertain) setShowCatalog(true) // giống Quầy cân: không chắc thì mở sẵn danh mục
+      })
+      .catch((e) => {
+        setError(e)
+        setShowCatalog(true)
+      })
+  }
+
   function handleImageShown() {
     startRef.current = performance.now()
-    if (trial.mode === 'top3') {
-      predict(image.blob, 3)
-        .then((r) => {
-          setSuggest(r)
-          if (r.uncertain) setShowCatalog(true) // giống Quầy cân: không chắc thì mở sẵn danh mục
-        })
-        .catch(setError)
-    }
+    if (trial.mode === 'top3') requestSuggestions()
   }
 
   async function choose(productId) {
@@ -260,6 +270,11 @@ function StudyTrial({ trial, products, onChoose }) {
             {choice && (
               <div className="notice-actions">
                 <button type="button" className="btn small" onClick={() => choose(choice.chosenId)}>Ghi lại</button>
+              </div>
+            )}
+            {!choice && trial.mode === 'top3' && image && !suggest && (
+              <div className="notice-actions">
+                <button type="button" className="btn small" onClick={requestSuggestions}>Lấy lại gợi ý</button>
               </div>
             )}
           </Notice>
