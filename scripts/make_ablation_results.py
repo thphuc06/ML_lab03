@@ -22,9 +22,9 @@ STUDIES = ("alpha_beta", "prompt", "augment", "select_on", "backbone")
 METHODS = {"zero_shot": "Zero-shot CLIP", "tip_adapter": "Tip-Adapter",
            "tip_adapter_f": "Tip-Adapter-F", "linear_probe": "Linear Probe"}
 VARIANTS = {  # thứ tự và nhãn hiển thị
-    "default": "Default", "grocery": "Grocery prompts", "grocery_plain": "Plain prompt",
-    "augment_1": "1 augmentation pass", "augment_10": "10 augmentation passes",
-    "val": "Epoch on val", "test": r"Epoch on test$^{a}$", "RN50": "RN50", "ViT-B/16": "ViT-B/16",
+    "default": "Default", "grocery": "Domain", "grocery_plain": "Plain",
+    "augment_1": "1 pass", "augment_10": "10 passes",
+    "val": "Val", "test": r"Test$^{a}$", "RN50": "RN50", "ViT-B/16": "ViT-B/16",
 }
 METRICS = ["metrics.test_top1", "metrics.test_top3", "metrics.test_macro_f1"]
 HEATMAP = ROOT / "report" / "figures" / "ablation" / "alpha_beta_heatmap.pdf"
@@ -56,11 +56,10 @@ def write_table(study, runs):
         previous = variant
     lines.append(r"\bottomrule")
     if study == "select_on":
-        lines.append(r"\multicolumn{5}{@{}p{0.95\linewidth}@{}}{\footnotesize $^{a}$Epoch chosen on the test set "
-                     r"as in the original code; optimistic, shown only for comparison.}")
+        lines.append(r"\multicolumn{5}{@{}l@{}}{\footnotesize $^{a}$Optimistic estimate from test-set selection.}")
     lines.append(r"\end{tabular}")
     TABLES.mkdir(parents=True, exist_ok=True)
-    (TABLES / f"ablation_{study}.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (TABLES / f"ablation_{study}.tex").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"-> report/tables/ablation_{study}.tex ({len(rows)} rows, seeds {seeds})")
 
 
@@ -97,6 +96,72 @@ def main():
             continue
         write_table(study, subset)
     write_heatmap()
+    if not runs.empty:
+        write_numbers(runs)
+
+
+SHORT_METHOD = {"zero_shot": "zs", "tip_adapter": "tip", "tip_adapter_f": "tipf", "linear_probe": "lp"}
+SHORT_VARIANT = {"default": "default", "grocery": "ctx", "grocery_plain": "plain", "augment_1": "aug1",
+                 "augment_10": "aug10", "val": "val", "test": "test", "RN50": "rn50", "ViT-B/16": "vitb16"}
+SHORT_METRIC = {"metrics.test_top1": "top1", "metrics.test_top3": "top3", "metrics.test_macro_f1": "f1"}
+
+
+def write_numbers(runs):
+    r"""Sinh report/tables/ablation_numbers.tex: macro \gn{abl-<study>-<variant>-<method>-<metric>} (trung bình
+    3 seed, test), vài hiệu số dùng trong phần chữ của 05c, và độ phẳng của lưới alpha-beta trên val."""
+    runs = runs.sort_values("run_id").drop_duplicates(["tag", "hparams.variant", "method", "seed"], keep="last")
+    means = runs.groupby(["tag", "hparams.variant", "method"])[list(SHORT_METRIC)].mean()
+    values = {}
+    for (tag, variant, method), row in means.iterrows():
+        study = tag.removeprefix("ablation_").replace("_", "")
+        for column, name in SHORT_METRIC.items():
+            values[f"abl-{study}-{SHORT_VARIANT[variant]}-{SHORT_METHOD[method]}-{name}"] = row[column]
+
+    def diff(a, b):
+        return values[a] - values[b]
+
+    derived = {
+        "abl-prompt-gain-zs": diff("abl-prompt-ctx-zs-top1", "abl-prompt-plain-zs-top1"),
+        "abl-prompt-gain-tip": diff("abl-prompt-ctx-tip-top1", "abl-prompt-plain-tip-top1"),
+        "abl-augment-gain-top1": diff("abl-augment-aug10-tip-top1", "abl-augment-aug1-tip-top1"),
+        "abl-augment-gain-f1": diff("abl-augment-aug10-tip-f1", "abl-augment-aug1-tip-f1"),
+        "abl-selecton-gain": diff("abl-selecton-test-tipf-top1", "abl-selecton-val-tipf-top1"),
+        "abl-backbone-gain-zs": diff("abl-backbone-vitb16-zs-top1", "abl-backbone-rn50-zs-top1"),
+        "abl-backbone-rn50-tipf-over-zs": diff("abl-backbone-rn50-tipf-top1", "abl-backbone-rn50-zs-top1"),
+        "abl-backbone-vitb16-tipf-over-zs": diff("abl-backbone-vitb16-tipf-top1", "abl-backbone-vitb16-zs-top1"),
+    }
+    text = {key: f"{value:.2f}" for key, value in {**values, **derived}.items()}
+
+    # Lưới alpha-beta trên val (K=16): alpha, beta đã chọn qua 3 seed và tỉ lệ ô lưới cách đỉnh <= 2 điểm.
+    for method in ("tip_adapter", "tip_adapter_f"):
+        grids = [json.loads(p.read_text(encoding="utf-8"))
+                 for p in sorted((ROOT / "results" / "ablation").glob(f"alpha_beta_{method}_k16_s*.json"))]
+        if not grids:
+            continue
+        short = SHORT_METHOD[method]
+        alphas, betas = [g["alpha"] for g in grids], [g["beta"] for g in grids]
+        text[f"abl-ab-{short}-alpha-min"], text[f"abl-ab-{short}-alpha-max"] = f"{min(alphas):.2f}", f"{max(alphas):.2f}"
+        text[f"abl-ab-{short}-beta-min"], text[f"abl-ab-{short}-beta-max"] = f"{min(betas):.2f}", f"{max(betas):.2f}"
+        # "Gần đỉnh" = val top-1 cách tốt nhất <= 2 điểm (khoảng 4 ảnh val): tỉ lệ ô lưới và khoảng alpha của chúng.
+        near_share, near_alphas, floors = [], [], []
+        for g in grids:
+            cells = [(a, v) for row in g["grid"] for a, v in zip(g["alphas"], row)]
+            near = [a for a, v in cells if v >= g["val_top1"] - 2.0]
+            near_share.append(len(near) / len(cells))
+            near_alphas += near
+            floors.append(min(v for _, v in cells))
+        text[f"abl-ab-{short}-near-share"] = f"{100 * sum(near_share) / len(near_share):.0f}"
+        text[f"abl-ab-{short}-near-alpha-min"] = f"{min(near_alphas):.2f}"
+        text[f"abl-ab-{short}-near-alpha-max"] = f"{max(near_alphas):.2f}"
+        text[f"abl-ab-{short}-grid-min"] = f"{sum(floors) / len(floors):.0f}"
+        text["abl-ab-alpha-max-grid"], text["abl-ab-beta-max-grid"] = f"{grids[0]['alphas'][-1]:.2f}", f"{grids[0]['betas'][-1]:.2f}"
+        text["abl-ab-grid-size"] = f"{len(grids[0]['alphas'])} \\times {len(grids[0]['betas'])}"
+
+    lines = [r"% Generated by scripts/make_ablation_results.py. Dùng trong 05c: \gn{abl-prompt-gain-zs}.",
+             r"\providecommand{\gn}[1]{\csname gn@#1\endcsname}"]
+    lines += [fr"\expandafter\def\csname gn@{key}\endcsname{{{value}}}" for key, value in text.items()]
+    (TABLES / "ablation_numbers.tex").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print("-> report/tables/ablation_numbers.tex")
 
 
 if __name__ == "__main__":

@@ -2,14 +2,65 @@
 % IV.B New Dataset
 % Chủ: TV3. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
 % Đề mục 3.3 ý 4: nguồn, chuẩn bị, điều chỉnh mô hình; chống data leakage.
+% Số: python scripts/prepare_grocery.py; python scripts/make_grocery_stats.py
+% sinh report/tables/grocery_stats.tex và grocery_stats_numbers.tex (macro \gn{ds-...}).
 % =============================================================================
 
-\subsection{New Dataset: Grocery Store Produce Subset}
-\todo{TV3: source and license~\cite{klasson2019grocery}; why only fruits and vegetables; class granularity; train/val/test sizes; how the validation set is built; leakage prevention; class names and prompt template.}
+\subsection{New Dataset: Grocery Store Produce Subset}\label{sec:new-dataset}
+\inputtable{grocery_stats_numbers}
+
+\textit{Source.}
+We use the Grocery Store Dataset of Klasson et al.~\cite{klasson2019grocery},
+which contains photographs of grocery items taken inside stores. The dataset is
+released on GitHub under the MIT license; we fix the repository commit in our
+data instructions and do not redistribute the images.
+
+\textit{Selection of classes.}
+Our application targets loose fruits and vegetables sold by weight. We keep
+the \emph{Fruit} and \emph{Vegetables} branches and exclude packaged products. The dataset labels each image with a fine-grained
+variety (for example \emph{Golden-Delicious} and \emph{Pink-Lady}) and a coarse
+class (\emph{Apple}). We use the coarse classes to match the product types in our application,
+giving \gn{ds-classes} classes:
+\gn{ds-fruit-classes} fruits and \gn{ds-veg-classes} vegetables.
+
+\textit{Splits.}
+We start from the dataset's original lists and filter them to produce. The
+filtered validation list has no image for four classes
+(nectarine, papaya, plum and garlic), so we move three training images of each
+of these classes to validation, taken in lexicographic order of their paths.
+After filtering, the test list is used as supplied. Table~\ref{tab:grocery-stats} summarizes the
+result: \gn{ds-train} training, \gn{ds-val} validation and \gn{ds-test} test
+images. The classes are strongly imbalanced: the largest class,
+\gn{ds-max-class}, has \gn{ds-max-count} images in total, about
+\gn{ds-imbalance} times more than the smallest, \gn{ds-min-class}
+(\gn{ds-min-count}). We therefore report macro-F1 in addition to top-1 and
+top-3 accuracy (Section~\ref{sec:metrics}). Every class has at least \gn{ds-min-train}
+training images, so all shot counts $K \le 16$ can be sampled from the
+training split.
 
 \begin{table}[htbp]
   \centering
-  \caption{Statistics of the Grocery Store produce subset. \todo{TV3}}
+  \caption{Statistics of the Grocery Store produce subset (number of images). Min / max gives the smallest and largest number of images per class.}
   \label{tab:grocery-stats}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
   \inputtable{grocery_stats}
 \end{table}
+
+\textit{Leakage prevention.}
+The $K$ cache images per class are sampled from the training split only, with a
+fixed seed for each run. In the main experiments, hyperparameters are selected
+on validation and the test split is reserved for final evaluation, as in
+Section~\ref{sec:protocol}. Because
+store photographs may contain near-identical shots, the preparation script also
+compares the decoded RGB pixels (after EXIF orientation) of every image by
+SHA-256 hash and image size, and stops if any image appears in two splits; no
+such duplicate was found. This check detects exact duplicates only, not
+near-duplicate photos of the same item.
+
+\textit{Class names and prompt.}
+Coarse folder names are mapped to readable English names for the prompt, for
+example \emph{Aubergine} to ``eggplant'', \emph{Red-Beet} to ``beetroot'' and
+\emph{Satsumas} to ``satsuma mandarin''. The default prompt is ``a photo of a
+\{\}, a type of fruit or vegetable.'', which adds the domain to the plain CLIP
+template; Section~\ref{sec:ablation} measures its effect.

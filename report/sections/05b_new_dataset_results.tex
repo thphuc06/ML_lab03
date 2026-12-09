@@ -2,7 +2,7 @@
 % python scripts/make_grocery_results.py regenerates the table, the figure and every number in this
 % section (macros \gn{...} in report/tables/grocery_numbers.tex). Do not type numbers by hand.
 
-\subsection{Results on the New Dataset}
+\subsection{Results on the New Dataset}\label{sec:grocery-results}
 \inputtable{grocery_numbers}
 
 Table~\ref{tab:grocery-main} reports test performance of zero-shot CLIP,
@@ -55,4 +55,14 @@ For \texttt{\gn{ex2-file}} (true class: \gn{ex2-truth}), it ranked
 still among the three suggestions.
 For \texttt{\gn{ex3-file}} (true class: \gn{ex3-truth}), it ranked
 \gn{ex3-top1}, \gn{ex3-top2}, and \gn{ex3-top3}, omitting the correct class.
-\todo{TV3: explain why these classes are confused (colour, shape, varieties merged into one coarse label).}
+
+The paths in the prediction file show that most apples ranked as pomegranates
+were Red Delicious or Royal Gala. In the inspected examples, red, rounded
+apples and pomegranates had similar appearances, and satsumas and oranges
+shared their orange colour and round outlines. The pears ranked as apples were
+Anjou pears, whose green-yellow colour and rounded appearance in some images
+resembled apples. Most pears ranked as papayas were Conference pears. Some
+of those examples shared an elongated outline and green-yellow colour with
+papayas. These are observations from sample images. The frequency of
+top-3 recovery measures how often the correct label would be offered on this
+test split.
