@@ -2,7 +2,47 @@
 % V.D Strengths and Limitations
 % Chủ: TV3. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
 % Đề mục 3.2 ý 6 và 3.3 ý 3.
+% Số dùng macro \gn{...} đã nạp ở 05b (grocery_numbers) và 05c (ablation_numbers).
 % =============================================================================
 
-\subsection{Strengths and Limitations}
-\todo{TV3: strengths, limitations, open problems (closed-set prediction, fixed seed in the original code, test-based epoch selection, dependence on CLIP features).}
+\subsection{Strengths and Limitations}\label{sec:discussion}
+
+\textit{Strengths.}
+On Grocery, Tip-Adapter and Tip-Adapter-F are most useful when only a few
+images per class are available. With one image per class, Tip-Adapter-F reaches
+\gn{tipf-k1-top1}\% top-1 accuracy, while a linear probe trained on the same
+images reaches \gn{lp-k1-top1}\%. Tip-Adapter-F combines the cache with the
+frozen CLIP text classifier. Top-3 accuracy is high for every few-shot
+setting, which matches an interface that shows three suggestions. The
+training-free variant also fits the application: a new product is added by
+appending its image features and a one-hot label to the cache, without
+retraining any parameters.
+
+\textit{Limitations.}
+First, model selection relies on a small validation set of \gn{ds-val} images,
+so the selected $\alpha$, $\beta$ and epoch can change with a few images.
+The observed class proportions also differ between validation and test
+(Table~\ref{tab:grocery-stats}). Zero-shot CLIP, which uses no validation
+selection, scores \gn{zs-k1-val-test-gap} points higher on validation than on
+test. Tip-Adapter-F at $K=16$ has a gap of \gn{tipf-k16-val-test-gap} points.
+The zero-shot gap shows that the measured difference can occur without
+validation-based tuning. These measurements do not identify how much of the
+difference is due to class proportions or other split characteristics.
+Second, the model is closed-set: an item outside the \gn{ds-classes} classes is still
+assigned to one of them, so the application needs a separate rule to flag
+uncertain predictions.
+Third, scores for coarse labels can hide differences between varieties, as
+illustrated by the errors in Section~\ref{sec:grocery-results}.
+Fourth, performance depends on the backbone. Replacing RN50 with ViT-B/16
+raised zero-shot accuracy by \gn{abl-backbone-gain-zs} points and narrowed
+Tip-Adapter-F's improvement over its own baseline
+(Section~\ref{sec:ablation}).
+Fifth, Tip-Adapter-F is no longer training-free; when a product is added,
+either the keys are fine-tuned again or the new class is used without
+fine-tuning.
+Finally, the original code fixes a single seed and selects the Tip-Adapter-F
+epoch on the test set. We report three seeds and select on validation; the
+seed-to-seed variation at low shot counts makes rankings from a single seed
+sensitive to which images were sampled.
+Results on Grocery and OxfordPets come from different datasets and protocols
+and are not directly comparable.

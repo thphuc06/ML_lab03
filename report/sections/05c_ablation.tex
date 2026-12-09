@@ -2,9 +2,112 @@
 % V.C Ablation Study
 % Chủ: TV3. Chỉ chủ file sửa file này (docs/quy_uoc.md mục 4).
 % Thầy yêu cầu mục Ablation Study riêng.
+% Số: python scripts/run_ablation.py --study <tên>; python scripts/make_ablation_results.py
+% sinh report/tables/ablation_*.tex, ablation_numbers.tex (macro \gn{abl-...}) và heatmap.
 % =============================================================================
 
-\subsection{Ablation Study}
-\todo{TV3: $\alpha$ and $\beta$; number of shots; backbone RN50 vs. ViT-B/16; cache augmentation; prompt template; each with a short explanation.}
+\subsection{Ablation Study}\label{sec:ablation}
+\inputtable{ablation_numbers}
 
-\resultfig{ablation/alpha_beta_heatmap}{Validation accuracy over the $\alpha$--$\beta$ grid. \todo{TV3}}{fig:ablation-ab}
+Each study changes one factor of the Grocery setup and keeps the rest fixed:
+$K=16$, RN50, and seeds 1, 2 and 3, with exceptions stated below. Selection
+uses validation except in the test-selection ablation. Tables report test
+metrics as mean $\pm$ sample standard deviation over the three seeds.
+
+\textit{Residual ratio $\alpha$ and sharpness $\beta$.}
+Fig.~\ref{fig:ablation-ab} shows validation top-1 accuracy of Tip-Adapter over
+the $\gn{abl-ab-grid-size}$ search grid of \eqref{eq:tip-logits}. The best
+region forms a curved ridge, consistent with a trade-off between the scale
+and concentration of the cache scores. Across the three seeds, grid points
+within two percentage points of the best validation accuracy cover on average
+\gn{abl-ab-tip-near-share}\% of the grid and $\alpha$ values from
+\gn{abl-ab-tip-near-alpha-min} to \gn{abl-ab-tip-near-alpha-max}. The selected
+$\alpha$ for Tip-Adapter lies between \gn{abl-ab-tip-alpha-min} and
+\gn{abl-ab-tip-alpha-max}, inside the grid ($\alpha \le \gn{abl-ab-alpha-max-grid}$). The selected
+$\beta$ of Tip-Adapter, \gn{abl-ab-tip-beta-min} to \gn{abl-ab-tip-beta-max},
+is close to the largest grid value of \gn{abl-ab-beta-max-grid}, so the result
+describes the tested range.
+After fine-tuning, the surface changes. Only \gn{abl-ab-tipf-near-share}\% of
+the grid on average lies within two percentage points of the best, and the
+selected $\alpha$ drops to \gn{abl-ab-tipf-alpha-min}--\gn{abl-ab-tipf-alpha-max}.
+The minimum grid accuracy, averaged over seeds, is about
+\gn{abl-ab-tipf-grid-min}\%, compared with \gn{abl-ab-tip-grid-min}\% for
+Tip-Adapter. On this grid, validation performance after fine-tuning was more
+sensitive to the cache settings.
+
+\resultfig{ablation/alpha_beta_heatmap}{Validation top-1 accuracy of Tip-Adapter over the $\alpha$--$\beta$ grid on Grocery ($K=16$, RN50, seed~1). The star marks the setting selected on the validation set.}{fig:ablation-ab}
+
+\textit{Number of shots.}
+Table~\ref{tab:grocery-main} and Fig.~\ref{fig:grocery-shots} already vary $K$
+from 1 to 16. The cache helps most when data are scarce: at $K=1$ Tip-Adapter-F
+reaches \gn{tipf-k1-top1}\% top-1 against \gn{zs-k1-top1}\% for zero-shot CLIP,
+while the linear probe, which has no text prior, stays far below both.
+As $K$ grows, the linear probe catches up and the gap closes.
+
+\textit{Backbone.}
+Table~\ref{tab:ablation-backbone} replaces RN50 with ViT-B/16. The stronger
+encoder raises zero-shot accuracy by \gn{abl-backbone-gain-zs} points, and all
+methods improve. The gain of Tip-Adapter-F over zero-shot CLIP shrinks from
+\gn{abl-backbone-rn50-tipf-over-zs} points with RN50 to
+\gn{abl-backbone-vitb16-tipf-over-zs} points with ViT-B/16.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Effect of the CLIP backbone on Grocery ($K=16$, test, mean $\pm$ std over three seeds).}
+  \label{tab:ablation-backbone}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \inputtable{ablation_backbone}
+\end{table}
+
+\textit{Cache augmentation.}
+The original code encodes every cache image ten times with random augmentation
+and averages the features. Table~\ref{tab:ablation-augment} compares this with a
+single pass. Top-1 accuracy barely changes (\gn{abl-augment-gain-top1} points),
+but macro-F1, which weights all classes equally, rises by
+\gn{abl-augment-gain-f1} points. The aggregate scores leave open which classes
+benefited.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Effect of augmentation when building the Tip-Adapter cache: number of augmented views averaged per cache image ($K=16$, RN50, test).}
+  \label{tab:ablation-augment}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \inputtable{ablation_augment}
+\end{table}
+
+\textit{Prompt template.}
+Table~\ref{tab:ablation-prompt} compares our default prompt,
+``a photo of a \{\}, a type of fruit or vegetable.'', with the plain
+``a photo of a \{\}.''. The added context improves zero-shot CLIP by
+\gn{abl-prompt-gain-zs} points and Tip-Adapter by \gn{abl-prompt-gain-tip}
+points. This shows that prompt choice still matters when the cache and the
+text classifier are combined in \eqref{eq:tip-logits}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Effect of the prompt template ($K=16$, RN50, test). Domain: ``a photo of a \{\}, a type of fruit or vegetable.''; Plain: ``a photo of a \{\}.''.}
+  \label{tab:ablation-prompt}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \inputtable{ablation_prompt}
+\end{table}
+
+\textit{Epoch selection on the test set.}
+The original code keeps the Tip-Adapter-F epoch with the best test accuracy.
+Table~\ref{tab:ablation-select} repeats our runs with this rule. It reports
+\gn{abl-selecton-gain} points more top-1 accuracy than validation-based
+selection. This ablation measures the optimistic shift from choosing and
+evaluating the epoch on the same test set. We use validation-based selection
+for the main results, as in our reproduction
+(Section~\ref{sec:reproduction}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tip-Adapter-F epoch selection on validation or test ($K=16$, RN50).}
+  \label{tab:ablation-select}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \inputtable{ablation_select_on}
+\end{table}
