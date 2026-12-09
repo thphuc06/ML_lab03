@@ -96,7 +96,7 @@ def draw() -> plt.Figure:
     x, w = cols["cat"]
     box(ax, x, top_y, w, top_h, "Catalog manager",
         ["single-photo inference:", "  top-3 with confidence,", f"  {QUOTE_L}uncertain{QUOTE_R} flag (threshold)",
-         "add product from k photos:", "  append keys and text vector", "  (no training)",
+         "add product from 1 to $K$ photos:", "  append keys and text vector", "  (no training)",
          "delete product, study plan"])
 
     # 4. Phần lõi Tip-Adapter (nhóm cài đặt lại); bên trong có phần tái sử dụng
@@ -113,7 +113,7 @@ def draw() -> plt.Figure:
 
     # Hàng dưới: dữ liệu và kết quả
     box(ax, cols["front"][0], bot_y, cols["front"][1], bot_h, "Grocery Store",
-        ["train: K photos / class", "val: threshold selection", "test: study photos"], REUSED)
+        ["train: $K$ photos / class", "val: threshold selection", "test: evaluation,", "  user study"], REUSED)
     box(ax, cols["back"][0], bot_y, cols["back"][1], bot_h, "Study logs",
         ["anonymous trial records:", "  time, choice, correct"])
     box(ax, cols["cat"][0], bot_y, cols["cat"][1], bot_h, "Catalog store",

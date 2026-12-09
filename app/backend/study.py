@@ -17,7 +17,8 @@ Thiết kế để so sánh A và B công bằng:
     - Trong mỗi khối, thứ tự ảnh xáo riêng cho từng người (cố định theo mã người thử) để bớt ảnh hưởng
       của vị trí ảnh trong khối.
 
-Số ảnh mỗi khối do TV5 chốt (docs/quyet_dinh.md, "Việc còn phải chốt"); ở đây là tham số.
+Số ảnh mỗi khối là tham số `n_per_mode`. Buổi user test thật của TV5 (P01-P05) dùng 50 ảnh mỗi khối,
+tức 100 lượt mỗi người: log trong user_study/responses/ khớp từng lượt với build_plan(..., 50, seed 1).
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from collections import defaultdict
 from tipgrocery.data import Sample
 
 MODES = ("manual", "top3")
-DEFAULT_N_PER_MODE = 10   # TẠM, chờ TV5 chốt số ảnh mỗi người
+DEFAULT_N_PER_MODE = 50   # số ảnh mỗi khối của buổi user test thật (TV5)
 
 
 def participant_group(participant_id: str) -> int:
