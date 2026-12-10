@@ -21,6 +21,10 @@ New-Item -ItemType Directory -Force $LogDir | Out-Null
 
 if (-not (Test-Path $ConfigPath)) { throw "Chưa có $ConfigPath (xem configs/original/README.md)" }
 
+# main.py của code gốc mở config bằng open() không chỉ định encoding; trên Windows (cp1252) sẽ lỗi
+# với comment tiếng Việt trong configs/original/. UTF-8 mode của Python sửa việc này mà không sửa code gốc.
+$env:PYTHONUTF8 = "1"
+
 Push-Location (Join-Path $Root "third_party\Tip-Adapter")
 try {
     python main.py --config $ConfigPath 2>&1 | Tee-Object -FilePath (Join-Path $LogDir "original_$Config.log")
