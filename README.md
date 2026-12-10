@@ -181,19 +181,34 @@ Kết quả (test top-1 %), sinh thành `report/tables/reproduction.tex`; phân 
 python scripts/prepare_grocery.py
 ```
 
-```powershell
-python scripts/run_experiment.py --config configs/grocery.yaml --shots 1 2 4 8 16
-```
+Thí nghiệm chính: 4 phương pháp × K = 1, 2, 4, 8, 16 × seed 1, 2, 3 (60 lượt, ~10 phút trên RTX 5060).
+Không ghi `--seeds` thì script chỉ chạy seed 1:
 
 ```powershell
-python scripts/run_ablation.py --config configs/grocery.yaml --study alpha_beta
+python scripts/run_experiment.py --config configs/grocery.yaml --shots 1 2 4 8 16 --seeds 1 2 3
 ```
 
-Gom kết quả thành bảng cho report và `results/runs.csv`:
+Ablation Study: 5 study, mặc định K = 16, seed 1, 2, 3 (54 lượt, ~25 phút; study `backbone` tải thêm ViT-B/16):
 
 ```powershell
-python scripts/make_tables.py
+foreach ($s in "alpha_beta", "prompt", "augment", "select_on", "backbone") { python scripts/run_ablation.py --config configs/grocery.yaml --study $s }
 ```
+
+Gom kết quả thành bảng, hình cho report và `results/runs.csv`:
+
+```powershell
+python scripts/make_tables.py; python scripts/make_grocery_stats.py; python scripts/make_grocery_results.py; python scripts/make_ablation_results.py
+```
+
+Kiểm tra mọi số TV3 dùng trong report khớp với `results/`:
+
+```powershell
+python scripts/verify_tv3_report.py
+```
+
+Chạy lại trên GPU khác có thể lệch nhẹ so với số đã commit (đã thử clone mới trên RTX 5060 so với
+RTX 3060 của TV3: lệch tối đa ~0,5 điểm %, trong độ lệch chuẩn giữa các seed, thứ tự các phương pháp không đổi),
+do phép tính fp16 của CLIP và train Tip-Adapter-F trên GPU không hoàn toàn tất định.
 
 ### 3. App
 
@@ -214,7 +229,14 @@ Máy dùng để tái lập (TV2). Mỗi file `results/runs/*.json` cũng ghi l�
 
 ## Build report
 
-Cần MiKTeX hoặc TeX Live (pdfLaTeX + BibTeX, có `latexmk`):
+Cần MiKTeX hoặc TeX Live (pdfLaTeX + BibTeX, có `latexmk`). `latexmk` của MiKTeX cần Perl; máy chưa có thì cài
+(mở terminal mới sau khi cài):
+
+```powershell
+winget install StrawberryPerl.StrawberryPerl
+```
+
+Build report:
 
 ```powershell
 .\scripts\build_report.ps1
