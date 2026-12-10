@@ -16,7 +16,7 @@ Dùng Claude để làm phần của mình: gửi [docs/HANDOFF.md](docs/HANDOFF
 |---|---|---|---|---|
 | TV1 | Loan | Paper | `configs/grocery_classnames.yaml`, `report/figures/method/` | I, II, III.A–C |
 | TV2 | Phúc | Tái lập và pipeline | `src/tipgrocery/`, `scripts/reproduce/`, `notebooks/00-01` | III.D, IV.A, IV.C, V.A |
-| TV3 | Học | Dataset mới và thí nghiệm | `scripts/prepare_grocery.py`, `run_experiment.py`, `run_ablation.py`, `notebooks/02-03` | IV.B, V.B–D |
+| TV3 | Học | Dataset mới và thí nghiệm | `scripts/prepare_grocery.py`, `run_experiment.py`, `run_ablation.py`, `make_grocery_results.py`, `make_ablation_results.py` | IV.B, V.B–D |
 | TV4 | Minh | App | `app/` | VI.C–D |
 | TV5 | Khải | Ứng dụng, user test, ghép bài | `user_study/`, `docs/research/`, `report/main.tex` | Abstract, VI.A–B, VI.E–F, VII |
 
