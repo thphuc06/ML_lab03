@@ -34,7 +34,12 @@ SOURCE_DIRS = ["src", "configs", "scripts", "notebooks", "app", "user_study", "r
 
 def add_tree(zf: zipfile.ZipFile, src: Path, arc_prefix: str) -> None:
     for path in sorted(src.rglob("*")):
-        if path.is_file() and not SKIP_PARTS.intersection(path.parts) and path.name != ".gitkeep":
+        if (
+            path.is_file()
+            and not SKIP_PARTS.intersection(path.parts)
+            and not any(p.endswith(".egg-info") for p in path.parts)
+            and path.name != ".gitkeep"
+        ):
             zf.write(path, f"{arc_prefix}/{path.relative_to(src).as_posix()}")
 
 
@@ -55,12 +60,13 @@ def main() -> None:
         add_tree(zf, ROOT / "data" / "splits", "source/data/splits")
         for name in ("README.md", "requirements.txt", "pyproject.toml"):
             zf.write(ROOT / name, name)
+            zf.write(ROOT / name, f"source/{name}")
         zf.write(report_pdf, "report.pdf")
         if video.exists():
             zf.write(video, f"demo{video.suffix}")
         zf.writestr(
             "links.txt",
-            f"GitHub: {GITHUB_URL}\nDataset: {DATA_URL}\nVideo: {VIDEO_URL or 'đính kèm trong zip'}\n",
+            f"GitHub: {GITHUB_URL}\nDataset: {DATA_URL}\nVideo: {VIDEO_URL or 'đính kèm trong zip (demo.mp4)'}\n",
         )
     print(f"Đã tạo {out.relative_to(ROOT)}")
 
