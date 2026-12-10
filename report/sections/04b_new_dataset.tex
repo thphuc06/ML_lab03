@@ -64,3 +64,11 @@ example \emph{Aubergine} to ``eggplant'', \emph{Red-Beet} to ``beetroot'' and
 \emph{Satsumas} to ``satsuma mandarin''. The default prompt is ``a photo of a
 \{\}, a type of fruit or vegetable.'', which adds the domain to the plain CLIP
 template; Section~\ref{sec:ablation} measures its effect.
+
+\textit{Hyperparameter search and baseline.}
+For Grocery, we expand the $\alpha$ grid to 50 values in $[0.1, 10)$ while
+keeping 200 values of $\beta \in [0.1, 7)$. As a conventionally trained
+baseline, the linear probe fits \texttt{scikit-learn} logistic regression on
+non-augmented CLIP features of the $K$-shot training images, selecting the
+regularization parameter $C \in \{10^{-3}, 10^{-2}, \dots, 10^{3}\}$ on the
+validation split.

@@ -221,13 +221,13 @@ def table_app_speed(src: Path = ROOT / "results" / "app_speed.json", out_dir: Pa
         lines.append(rf"Linear probe, {k_lp} images, {label} $C$$^{{c}}$ & {cells[0]} & {cells[1]} \\")
     env, cat = data["env"], data["catalog"]
     note = (f"Milliseconds, median (95th percentile). GPU: {_tex_escape(env.get('gpu', '--'))}; "
-            f"CPU: {_tex_escape(env.get('cpu', '--'))}. Catalogue of {cat['n_products']} products "
+            f"CPU: {_tex_escape(env.get('cpu', '--'))}. Catalog of {cat['n_products']} products "
             f"({cat['n_keys']} cached images). Prediction covers preprocessing, CLIP encoding and the cache, "
             f"not upload or image decoding. Adding a product (as in the app) averages "
             f"{settings['augment_epoch']} augmented views per image and involves no training. "
             f"$^{{a}}$Median extra time of the cache over zero-shot scoring, on already encoded features. "
             f"$^{{b}}$One view per image instead of {settings['augment_epoch']} augmented views. "
-            f"$^{{c}}$Time until a new product is recognised by a conventionally trained classifier: encode its "
+            f"$^{{c}}$Time until a new product is recognized by a conventionally trained classifier: encode its "
             f"images once, then retrain logistic regression (scikit-learn, CPU) on {lp['n_train']} few-shot "
             f"features of {lp['n_classes']} classes, with a fixed $C$ or a search over "
             f"{len(lp['c_grid'])} values on the validation set.")

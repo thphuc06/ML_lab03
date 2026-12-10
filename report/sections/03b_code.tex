@@ -73,5 +73,4 @@ $K$ fixes the size of the cache, $NK$ keys, and therefore how much few-shot know
 $\beta$ controls the sharpness of the affinity $\exp(-\beta(1 - f\Ftrain^{\top}))$: with a large $\beta$, only the
 most similar cached images contribute to the vote. $\alpha$ weighs the cache against CLIP, and $\alpha = 0$ recovers
 zero-shot CLIP. The predicted class is the arg-max of~\eqref{eq:tip-logits}; the application shows the three
-highest-scoring classes. Since a class occupies only $K$ keys and one column of values, adding a product appends
-$K$ keys and one value column, with no gradient step.
+highest-scoring classes. Since a class occupies $K$ keys and one column of values, adding a product appends $K$ keys to $\Ftrain$ and extends $\Ltrain$ by $K$ rows and one value column, with no gradient step.
