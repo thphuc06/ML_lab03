@@ -20,7 +20,7 @@ con số trong report đều sinh ra từ code.
 | `notebooks/00_*`, `notebooks/01_*` | TV2 |
 | `configs/grocery_classnames.yaml`, `report/figures/method/` | TV1 |
 | `configs/grocery.yaml`, `scripts/prepare_grocery.py`, `scripts/run_experiment.py`, `scripts/run_ablation.py`, `data/README.md` | TV3 |
-| `notebooks/02_*`, `notebooks/03_*`, `report/figures/grocery/`, `report/figures/ablation/` | TV3 |
+| `report/figures/grocery/`, `report/figures/ablation/` | TV3 |
 | `app/`, `report/figures/app/` | TV4 |
 | `user_study/`, `docs/research/`, `report/figures/user_study/` | TV5 |
 | `report/main.tex`, `report/preamble.tex`, `scripts/build_report.ps1`, `scripts/make_submission.py`, `docs/checklist_nop_bai.md` | TV5 |

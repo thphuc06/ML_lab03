@@ -21,7 +21,7 @@ Cập nhật khi có thay đổi.
 | Pipeline viết lại: dựng cache, Tip-Adapter, Tip-Adapter-F, dò α β, linear probe, ghi kết quả | TV2 | `src/tipgrocery/` |
 | Sửa protocol đánh giá: chọn epoch của Tip-Adapter-F theo val thay vì test, chạy nhiều seed | TV2, TV3 | `tip_adapter.py`, `run_experiment.py` |
 | Chuẩn bị dataset mới: lọc rau củ quả, tạo val, tên lớp và prompt | TV3, TV1 | `scripts/prepare_grocery.py`, `configs/grocery_classnames.yaml` |
-| Thí nghiệm dataset mới, Ablation Study, phân tích lỗi | TV3 | `scripts/run_experiment.py`, `scripts/run_ablation.py`, `notebooks/02_*`, `03_*` |
+| Thí nghiệm dataset mới, Ablation Study, phân tích lỗi | TV3 | `scripts/run_experiment.py`, `scripts/run_ablation.py`, `scripts/make_grocery_results.py`, `scripts/make_ablation_results.py` |
 | Suy luận ảnh lẻ, thêm món mới không train lại, ngưỡng "không chắc" (chọn trên val), kế hoạch lượt thử cho user test | TV4 | `app/backend/`, `app/calibrate_threshold.py` |
 | Web app: Quầy cân, Thêm món, Danh mục, Thử nghiệm; hình kiến trúc app | TV4 | `app/`, `report/figures/app/` |
 | Đo tốc độ (dự đoán, thêm món, so với train lại linear probe), bảng tốc độ cho report | TV4 | `app/benchmark_speed.py`, hàm `table_app_speed` trong `scripts/make_tables.py` |
