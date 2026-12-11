@@ -84,6 +84,9 @@ Table~\ref{tab:ablation-prompt} compares our default prompt,
 \gn{abl-prompt-gain-zs} points and Tip-Adapter by \gn{abl-prompt-gain-tip}
 points. This shows that prompt choice still matters when the cache and the
 text classifier are combined in \eqref{eq:tip-logits}.
+For zero-shot CLIP, the gain does not extend to top-3 accuracy, which is
+slightly lower with the domain prompt (\gn{abl-prompt-ctx-zs-top3}\% versus
+\gn{abl-prompt-plain-zs-top3}\%).
 
 \begin{table}[htbp]
   \centering

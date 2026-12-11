@@ -52,3 +52,10 @@ fitting trainable weights. Fine-tuning the cache keys gives
 Tip-Adapter-F the highest accuracy in this comparison. These are the
 authors' ImageNet results. The group's OxfordPets reproduction and
 Grocery Store experiments use separate evaluation protocols.
+
+Tip-Adapter-F fine-tunes in 5~min, against 50~min for CLIP-Adapter and
+14~h 40~min for CoOp~\cite{zhang2022tipadapter}. According to the authors,
+Tip-Adapter-F also leads on the other ten datasets. With 128 images per
+class, Tip-Adapter reaches 63.15\% and Tip-Adapter-F 69.74\%, a limit of
+the training-free cache. The authors name the remaining fine-tuning as a
+limitation and leave stronger training-free methods to future work.
