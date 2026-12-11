@@ -30,9 +30,10 @@ for one image, excluding the CLIP encoder. GPU work is synchronized before each 
 
 % Ý 3: môi trường. Số phiên bản lấy từ trường env trong results/runs/*.json.
 \textit{Environment.}
-All experiments run on one NVIDIA GeForce RTX~5060 (8~GB) under Windows~11, with Python 3.13.9, PyTorch 2.11.0,
-CUDA 12.8 and the OpenAI CLIP package at commit d05afc4. Each run writes its configuration, metrics, timings,
-software versions and Git commit to a JSON record, from which all tables in this report are generated.
+OxfordPets runs use an NVIDIA GeForce RTX~5060 (8~GB, Python 3.13.9), and Grocery runs use an NVIDIA GeForce
+RTX~3050 Laptop GPU (Python 3.13.1), both under Windows~11 with PyTorch 2.11.0, CUDA 12.8 and the OpenAI CLIP
+package at commit d05afc4. Each run writes its configuration, metrics, timings, software versions and Git commit to
+a JSON record, from which all tables in this report are generated.
 
 % Ý 4: seed điều khiển cái gì, báo thế nào.
 \textit{Seeds.}

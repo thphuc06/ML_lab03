@@ -207,7 +207,7 @@ python scripts/verify_tv3_report.py
 ```
 
 Chạy lại trên GPU khác có thể lệch nhẹ so với số đã commit (đã thử clone mới trên RTX 5060 so với
-RTX 3060 của TV3: lệch tối đa ~0,5 điểm %, trong độ lệch chuẩn giữa các seed, thứ tự các phương pháp không đổi),
+RTX 3050 Laptop GPU của TV3: lệch tối đa ~0,5 điểm %, trong độ lệch chuẩn giữa các seed, thứ tự các phương pháp không đổi),
 do phép tính fp16 của CLIP và train Tip-Adapter-F trên GPU không hoàn toàn tất định.
 
 ### 3. App
@@ -216,13 +216,13 @@ Xem [app/README.md](app/README.md). Tóm tắt: backend chạy bằng `uvicorn a
 
 ## Môi trường đã chạy
 
-Máy dùng để tái lập (TV2). Mỗi file `results/runs/*.json` cũng ghi lại môi trường trong trường `env`.
+Máy dùng để chạy thí nghiệm (chi tiết từng lượt ghi trong trường `env` của `results/runs/*.json`).
 
 | Mục | Giá trị |
 |---|---|
-| GPU | NVIDIA GeForce RTX 5060, 8 GB, driver 610.88 |
+| GPU | OxfordPets (TV2): NVIDIA GeForce RTX 5060 (8 GB); Grocery & Ablation (TV3): NVIDIA GeForce RTX 3050 Laptop GPU; App benchmark (TV4): NVIDIA GeForce RTX 3060 / Intel Core i5-14400F |
 | CUDA / PyTorch | CUDA 12.8 / PyTorch 2.11.0 (`cu128`) |
-| Python / numpy | 3.13.9 / 2.3.5 |
+| Python / numpy | 3.13.9 (TV2), 3.13.1 (TV3), 3.12.10 (TV4) / `numpy==2.3.5` |
 | CLIP | package `clip` 1.0 của OpenAI (pip, từ GitHub) |
 | Hệ điều hành | Windows 11 Pro |
 | Seed | 1 (báo trung bình trên seed 1, 2, 3) |

@@ -37,7 +37,7 @@ For comparison, we also run the original rule, which selects the epoch on the te
 original code, and the mean and standard deviation over seeds 1, 2 and 3.
 (iii)~\emph{Precision.} The original code keeps CLIP features in half precision; our pipeline casts them to
 single precision.
-(iv)~\emph{Hardware.} All runs use one NVIDIA RTX~5060 with 8~GB of memory instead of an RTX~3090
+(iv)~\emph{Hardware.} All reproduction runs use one NVIDIA RTX~5060 with 8~GB of memory instead of an RTX~3090
 (Section~\ref{sec:metrics}).
 In every run, the cache and the fine-tuning use only the sampled training images, and the test set is used only
 to report the final accuracy, except for the marked test-selected baseline in~(i).

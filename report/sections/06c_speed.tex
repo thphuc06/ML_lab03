@@ -15,8 +15,8 @@ We measure the two operations whose latency the operator experiences directly:
 recognizing a photo and adding a product. All timings were collected on one
 workstation with an \appnum{gpu} GPU and an \appnum{cpu} central processing
 unit (CPU). The software stack was Python~\appnum{python},
-PyTorch~\appnum{torch}, and CUDA~\appnum{cuda}. This workstation is not the one
-described in Section~\ref{sec:metrics}, so absolute times are not directly
+PyTorch~\appnum{torch}, and CUDA~\appnum{cuda}. This workstation differs from
+the machines in Section~\ref{sec:metrics}, so absolute times are not directly
 comparable between the two sections. The catalog is the one described in
 Section~\ref{sec:app-design}, with \appnum{nProducts} products and
 \appnum{nKeys} keys. We synchronize GPU work before each clock reading, discard

@@ -20,4 +20,4 @@ Tài liệu ngoài repo:
 
 - Paper: https://arxiv.org/abs/2207.09519 (bản ECCV 2022, không dùng bản arXiv cũ 2111.03930)
 - Artifact đọc paper của nhóm: https://claude.ai/artifact/2JmQsZCNue4pCpYv9ipsJa, https://claude.ai/artifact/CFN1XgGUGuv8iHXiLRSj6V
-- Google Sheet kết quả: TODO(TV2) dán link
+- Bảng tổng hợp kết quả chạy: [results/runs.csv](../results/runs.csv) (sinh bởi `scripts/make_tables.py`)

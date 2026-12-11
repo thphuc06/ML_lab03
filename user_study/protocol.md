@@ -6,15 +6,15 @@ Chủ: TV5 (TV1 hỗ trợ chạy buổi test). Chạy từ 4/12, khi app chạy
 trong danh mục hay không. Đây là bằng chứng cho mục "Meaningful Improvement" và "Evaluation and
 Evidence" của Option 1.
 
-## Thiết kế (TV5 chốt các chỗ TODO)
+## Thiết kế (đã chốt và thực hiện)
 
-| Mục | Đề xuất |
+| Mục | Thiết kế thực tế |
 |---|---|
-| Người tham gia | 5–10 người, chưa từng dùng app. Ghi mã ẩn danh P01, P02, ... |
-| Ảnh dùng để thử | Ảnh lấy từ tập **test** của Grocery Store (không nằm trong cache). TODO: số ảnh mỗi người, cách chọn ảnh |
-| Điều kiện A: thủ công | Màn hình Thử nghiệm, chế độ `manual`: lướt hoặc tìm theo tên trong danh mục đầy đủ |
-| Điều kiện B: app | Màn hình Thử nghiệm, chế độ `top3`: chọn trong 3 gợi ý, không có thì mở danh mục |
-| Thứ tự | Một nửa người làm A trước, nửa còn lại làm B trước, để bớt ảnh hưởng của việc quen tay |
+| Người tham gia | 5 người (`P01`–`P05`), chưa từng dùng app. Chỉ ghi mã ẩn danh. |
+| Ảnh dùng để thử | Lấy từ tập **test** của Grocery Store (không nằm trong cache): mỗi người thử 2 tập không giao nhau × 50 ảnh = 100 lượt/người (tổng 500 lượt), dùng danh mục khóa 34 lớp (CPU inference, $\tau = 0.72$). |
+| Điều kiện A: thủ công | Màn hình Thử nghiệm, chế độ `manual`: lướt hoặc tìm theo tên tiếng Anh trong danh mục đầy đủ |
+| Điều kiện B: app | Màn hình Thử nghiệm, chế độ `top3`: chọn trong 3 gợi ý, tự mở danh mục khi điểm $< 0.72$ và cho phép mở tay bất kỳ lúc nào |
+| Thứ tự | Đối trọng: 3 người (`P01`, `P03`, `P05`) làm `manual → top3`; 2 người (`P02`, `P04`) làm `top3 → manual` |
 | Đo | Thời gian từ lúc hiện ảnh đến lúc chọn, chọn đúng hay sai (app tự ghi) |
 | Sau buổi test | 2–3 câu hỏi ngắn (thang 1–5): dễ dùng không, có tin gợi ý không, góp ý |
 
