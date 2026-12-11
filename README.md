@@ -1,6 +1,6 @@
 # ML Lab 03: Tip-Adapter cho gợi ý mã hàng rau củ quả không mã vạch
 
-Đồ án Lab 03 (Machine Learning Research and Practical Application), nhóm **[Group-ID]**, 5 thành viên.
+Đồ án Lab 03 (Machine Learning Research and Practical Application), nhóm **Group02**, 5 thành viên.
 Hướng **Option 1: ứng dụng thực tế**.
 
 - **Paper:** *Tip-Adapter: Training-free Adaption of CLIP for Few-shot Classification*, Zhang et al., ECCV 2022 ([arXiv 2207.09519](https://arxiv.org/abs/2207.09519), [code gốc](https://github.com/gaopengcuhk/Tip-Adapter))
